@@ -80,10 +80,10 @@ Right-click menu (explain / translate / shorten / rewrite / save to memory), add
 
 ## What's on the website (modelany.app)
 
-- **Evidence-backed comparisons** — [/compare/](https://www.modelany.app/compare/) pages render only public-benchmark results where both models share the same test category (Arena preference, SWE-bench Verified), with exact model versions and source links
+- **Evidence-backed comparisons** — [/ai-chat-comparison/](https://www.modelany.app/ai-chat-comparison/) consolidates the 11-model benchmark coverage matrix, pairwise head-to-head pages (`/compare/chatgpt-vs-claude/` etc.), and a blank same-prompt worksheet with exact model versions and source links
 - **Public benchmark hub** — [/benchmarks/](https://www.modelany.app/benchmarks/), snapshots by scenario, refreshed on a schedule
-- **Workflow guides** — [AI chat comparison](https://www.modelany.app/ai-chat-comparison/), [compare AI answers side by side](https://www.modelany.app/side-by-side-ai-comparison/), [ChatGPT vs Claude vs Gemini on the same prompt](https://www.modelany.app/chatgpt-vs-claude-vs-gemini-same-prompt/), [export ChatGPT conversations](https://www.modelany.app/export-chatgpt-conversation/) ([to PDF](https://www.modelany.app/export-chatgpt-conversation-to-pdf/), [to Markdown](https://www.modelany.app/export-chatgpt-conversation-to-markdown/)), [summarize YouTube videos](https://www.modelany.app/youtube-video-summarizer/), [usage-limit workarounds](https://www.modelany.app/chatgpt-usage-limit-workaround/), [save a conversation](https://www.modelany.app/save-chatgpt-conversation/), [save & back up chats](https://www.modelany.app/ai-chat-memory/)
-- **Chinese site** — [/zh/](https://www.modelany.app/zh/) with a dedicated comparison cluster for Chinese models ([GLM vs ChatGPT](https://www.modelany.app/zh/compare/glm-vs-chatgpt/), Kimi vs ChatGPT, Doubao vs ChatGPT, GLM vs DeepSeek…)
+- **Workflow guides** — [Ask multiple AI at once](https://www.modelany.app/ask-multiple-ai-at-once/), [AI chat & model comparison](https://www.modelany.app/ai-chat-comparison/), [compare AI answers side by side](https://www.modelany.app/side-by-side-ai-comparison/), [ChatGPT vs Claude vs Gemini on the same prompt](https://www.modelany.app/chatgpt-vs-claude-vs-gemini-same-prompt/), [bypass ChatGPT message limit](https://www.modelany.app/chatgpt-usage-limit-workaround/), [continue my conversation with AI](https://www.modelany.app/continue-chat-in-another-ai/), [export ChatGPT conversations](https://www.modelany.app/export-chatgpt-conversation/) ([to PDF](https://www.modelany.app/export-chatgpt-conversation-to-pdf/), [to Markdown](https://www.modelany.app/export-chatgpt-conversation-to-markdown/)), [summarize YouTube videos](https://www.modelany.app/youtube-video-summarizer/), [save a conversation](https://www.modelany.app/save-chatgpt-conversation/), [save & back up chats](https://www.modelany.app/ai-chat-memory/)
+- **Chinese site** — [/zh/](https://www.modelany.app/zh/) with single-intent comparison and workflow pages ([豆包 vs ChatGPT](https://www.modelany.app/zh/compare/doubao-vs-chatgpt/), [GLM vs ChatGPT](https://www.modelany.app/zh/compare/glm-vs-chatgpt/), [Kimi vs ChatGPT](https://www.modelany.app/zh/compare/kimi-vs-chatgpt/), [通义千问 vs ChatGPT](https://www.modelany.app/zh/compare/qwen-vs-chatgpt/), [免登录免费 AI](https://www.modelany.app/zh/free-ai-no-login/))
 - `llms.txt` for AI crawlers, and a [privacy policy](https://www.modelany.app/privacy.html) matching the extension's local-first claims
 
 ## Who it's for
@@ -276,7 +276,7 @@ ChatGPT, Claude, Gemini, DeepSeek, Kimi, Doubao, Qwen, GLM, AI chatbot, browser 
 | 支持 / 反馈 | https://github.com/kyreemeng/ModelAny/issues |
 | 联系邮箱 | kyreemeng@gmail.com |
 | AI 爬虫说明 | https://www.modelany.app/llms.txt |
-| 深度页（做锚文本用） | /ai-chat-comparison/ · /free-ai-no-login/ · /ask-multiple-ai-at-once/ · /export-chatgpt-conversation/ · /export-chatgpt-conversation-to-pdf/ · /export-chatgpt-conversation-to-markdown/ · /download-chatgpt-conversation/ · /copy-chatgpt-conversation/ · /save-chatgpt-conversation/ · /ai-exporter/ · /chatgpt-exporter/ · /gemini-exporter/ · /compare-ai-models/ · /youtube-video-summarizer/ · /continue-chat-in-another-ai/ · /ai-chat-memory/ · /chatgpt-vs-claude-vs-gemini-same-prompt/ · /benchmarks/ · /zh/compare/glm-vs-chatgpt/ |
+| 深度页（做锚文本用） | /ask-multiple-ai-at-once/ · /ai-chat-comparison/ · /side-by-side-ai-comparison/ · /chatgpt-usage-limit-workaround/ · /continue-chat-in-another-ai/ · /export-chatgpt-conversation-to-pdf/ · /export-chatgpt-conversation/ · /export-chatgpt-conversation-to-markdown/ · /download-chatgpt-conversation/ · /copy-chatgpt-conversation/ · /save-chatgpt-conversation/ · /free-ai-no-login/ · /ai-exporter/ · /chatgpt-exporter/ · /gemini-exporter/ · /youtube-video-summarizer/ · /ai-chat-memory/ · /chatgpt-vs-claude-vs-gemini-same-prompt/ · /benchmarks/ · /zh/free-ai-no-login/ · /zh/compare/doubao-vs-chatgpt/ · /zh/compare/glm-vs-chatgpt/ |
 
 商店扩展 ID（部分目录/商店验证要用）：Chrome `kbpnggjenonafpcigahfaeiooojepfjn` · Edge `lfeckjibcfbjfdlepidpmnalpfimhdli`
 
@@ -357,24 +357,25 @@ library with full-text search; prompt library; sensitive-info masking; Edge Add-
 > 定向原则（2026-10-16 更新）：外链资源优先给**首页**（树根）与下面第一组里的核心深链——它们是美国市场 885 次曝光所在的入口，位置 15.2 进到前 10 是当前最大的单一增量，靠的是内链汇聚加定向外链，不是加页面。中文渠道优先给 `/zh/free-ai-no-login/` 与 `/zh/compare/doubao-vs-chatgpt/`（华语区 CTR 最高的一批）。其余按目录主题分散；链接候选与投放决策由项目负责人判断。
 
 ```html
-<a href="https://www.modelany.app/">ModelAny — AI comparison: one prompt to ChatGPT, Claude, Gemini and 7 more</a>
-<a href="https://www.modelany.app/">compare AI models side by side with your own accounts</a>
-<a href="https://www.modelany.app/ai-chat-comparison/">AI comparison: dated public benchmarks + the same-prompt method</a>
-<a href="https://www.modelany.app/free-ai-no-login/">free AI without login: what actually opens, and what it costs you</a>
-<a href="https://www.modelany.app/compare-ai-models/">how to compare AI models with the same prompt</a>
-<a href="https://www.modelany.app/compare-ai-models/">11 AI models against the same public benchmark categories</a>
-<a href="https://www.modelany.app/export-chatgpt-conversation-to-pdf/">export a ChatGPT conversation to PDF (one click, free, nothing uploaded)</a>
+<a href="https://www.modelany.app/">ModelAny — Ask multiple AI at once: one prompt to ChatGPT, Claude, Gemini and 8 more</a>
+<a href="https://www.modelany.app/ask-multiple-ai-at-once/">ask multiple AI at once from one prompt box (11 official models)</a>
+<a href="https://www.modelany.app/ai-chat-comparison/">AI chat &amp; model comparison: 11-model benchmark matrix + same-prompt worksheet</a>
+<a href="https://www.modelany.app/side-by-side-ai-comparison/">compare AI answers side by side with a 4-point scoring rubric</a>
+<a href="https://www.modelany.app/chatgpt-usage-limit-workaround/">how to bypass the ChatGPT message limit (3 safe ways that work)</a>
+<a href="https://www.modelany.app/continue-chat-in-another-ai/">continue my conversation with AI across Claude, ChatGPT and DeepSeek</a>
+<a href="https://www.modelany.app/export-chatgpt-conversation-to-pdf/">export or print a ChatGPT conversation to PDF (one click, free, no upload)</a>
 <a href="https://www.modelany.app/export-chatgpt-conversation/">export ChatGPT conversation to PDF, Word or Markdown</a>
-<a href="https://www.modelany.app/chatgpt-usage-limit-workaround/">ChatGPT usage limit reached? four ways to keep working</a>
+<a href="https://www.modelany.app/free-ai-no-login/">free AI without login: what actually opens, and what it costs you</a>
 <a href="https://www.modelany.app/copy-chatgpt-conversation/">copy a ChatGPT chat or conversation without losing the formatting</a>
 <a href="https://www.modelany.app/ai-exporter/">one AI exporter for ChatGPT, Claude, Gemini and DeepSeek</a>
 <a href="https://www.modelany.app/youtube-video-summarizer/">summarize YouTube videos with ChatGPT</a>
-<a href="https://www.modelany.app/continue-chat-in-another-ai/">continue a ChatGPT conversation in Claude</a>
 <a href="https://www.modelany.app/chatgpt-vs-claude-vs-gemini-same-prompt/">ChatGPT vs Claude vs Gemini: same prompt, three answers</a>
 <a href="https://www.modelany.app/benchmarks/">public AI model benchmarks (Arena, SWE-bench)</a>
-<a href="https://www.modelany.app/zh/free-ai-no-login/">免登录的免费 AI：哪些真的能打开</a>
-<a href="https://www.modelany.app/zh/compare/doubao-vs-chatgpt/">豆包和 ChatGPT 哪个好用：公开评测对照</a>
-<a href="https://www.modelany.app/zh/compare/glm-vs-chatgpt/">GLM vs ChatGPT 公开评测对比</a>
+<a href="https://www.modelany.app/zh/free-ai-no-login/">免登录免费 AI 网站实测：哪些打开就能直接问</a>
+<a href="https://www.modelany.app/zh/compare/doubao-vs-chatgpt/">豆包和 ChatGPT 哪个好用：公开评测对照与同题实测</a>
+<a href="https://www.modelany.app/zh/compare/glm-vs-chatgpt/">GLM vs ChatGPT：8 项共有公开评测对照</a>
+<a href="https://www.modelany.app/zh/compare/kimi-vs-chatgpt/">Kimi vs ChatGPT：公开评测与长文档阅读对比</a>
+<a href="https://www.modelany.app/zh/compare/qwen-vs-chatgpt/">通义千问 vs ChatGPT：公开评测与大陆直连对比</a>
 ```
 
 > 建议：只为**本身有编辑质量、且与产品相关**的目录挂互惠链接；对明显批量生成、无审核的目录只收单向链接，避免卷入链接农场式互挂。

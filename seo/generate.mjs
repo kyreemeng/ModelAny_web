@@ -41,7 +41,7 @@ const CORE_COMPARE_SLUGS = new Set([
   'claude-vs-gemini',
 ]);
 const TEST_RECORD_PATH = join(ROOT, 'seo', 'data', 'test-results.json');
-const CONTENT_UPDATED = '2026-10-09';
+const CONTENT_UPDATED = '2026-12-02';
 const BENCHMARK_LASTMOD = loadBenchmarkSnapshot()?.retrievedAt?.slice(0, 10) || CONTENT_UPDATED;
 
 function esc(value) {
@@ -242,8 +242,18 @@ function zhPairNotesHtml(page, lang) {
             ${labeled(note.decision)}
           </ul>`
     : '';
+  const summaryTable = note.comparisonTable
+    ? `<div class="seo-table-wrap">
+            <table class="seo-table">
+              ${note.comparisonTable.caption ? `<caption>${esc(note.comparisonTable.caption)}</caption>` : ''}
+              <thead><tr>${note.comparisonTable.head.map((cell) => `<th scope="col">${esc(cell)}</th>`).join('')}</tr></thead>
+              <tbody>${note.comparisonTable.rows.map((row) => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${esc(cell)}</th>` : `<td>${esc(cell)}</td>`)).join('')}</tr>`).join('\n              ')}</tbody>
+            </table>
+          </div>`
+    : '';
   return `<section class="seo-section" aria-labelledby="pair-differences-heading">
           <h2 id="pair-differences-heading">${esc(note.headline)}</h2>
+          ${summaryTable}
           <h3>公开评测快照里的差异</h3>
           <ul>
             ${labeled(note.snapshot)}
@@ -322,18 +332,25 @@ function relatedComparisonsHtml(currentPage, lang) {
     const names = resolveModels(page.models).map((item) => item.name).join(' vs ');
     return `<li><a href="${prefix}${page.slug}/">${esc(names)}</a></li>`;
   }).join('\n            ');
-  // Every pair page also points up to the comparison cluster hub, so the
-  // evidence pages converge weight on /compare-ai-models/ instead of forming
-  // an unordered mesh that shares links only among siblings (P2: US position
-  // 15.2 is the largest increment; internal convergence is the no-new-page path).
+  // Every pair page points up to the consolidated comparison hub (/ai-chat-comparison/
+  // in EN, /zh/compare/ in ZH) so pairwise authority converges onto one hub URL.
   const hubLink = lang === 'zh'
-    ? '<li><a href="/zh/compare-ai-models/">用同一提示词对比多个模型（对比主页）</a></li>'
-    : '<li><a href="/compare-ai-models/">Compare AI models on the same prompt (comparison hub)</a></li>';
+    ? '<li><a href="/zh/compare/">查看全部中文大模型对比主页</a></li>'
+    : '<li><a href="/ai-chat-comparison/">AI chat &amp; model comparison hub (11-model matrix + test sheet)</a></li>';
+  const workflowLinks = lang === 'zh'
+    ? '<li><a href="/zh/ask-multiple-ai-at-once/">同时问多个 AI：一次输入让 11 个官网并排作答</a></li>'
+    : [
+        '<li><a href="/ask-multiple-ai-at-once/">Ask multiple AI at once with one prompt</a></li>',
+        ...(currentPage.models.includes('claude')
+          ? ['<li><a href="/continue-chat-in-another-ai/">Continue my conversation with AI across Claude &amp; ChatGPT</a></li>']
+          : []),
+      ].join('\n            ');
   return `<section class="seo-section" aria-labelledby="related-comparisons-heading">
           <h2 id="related-comparisons-heading">${lang === 'zh' ? '更多有公开证据的模型对比' : 'More evidence-backed model comparisons'}</h2>
           <ul class="seo-index-list">
             ${pairLinks}
             ${hubLink}
+            ${workflowLinks}
           </ul>
         </section>`;
 }
@@ -747,7 +764,7 @@ function htmlPage({
   <a href="#main" class="skip-link">${lang === 'zh' ? '跳到主要内容' : 'Skip to main content'}</a>
   <header class="site-header"><div class="container nav-container">
     <a href="${lang === 'zh' ? '/zh/' : '/'}" class="brand" aria-label="ModelAny ${lang === 'zh' ? '首页' : 'home'}"><img src="${base}assets/favicon-192.png" alt="" class="brand-icon" width="36" height="36"><span class="brand-text">ModelAny</span></a>
-    <nav class="nav-menu" id="nav-menu" aria-label="${lang === 'zh' ? '主导航' : 'Primary navigation'}">${lang === 'zh' ? '<a href="/zh/compare/">模型对比</a>' : '<a href="/compare/">Compare</a>'}<a href="${lang === 'zh' ? '/zh/benchmarks/' : '/benchmarks/'}">${lang === 'zh' ? '评测数据' : 'Benchmarks'}</a><a href="${switchHref}" data-locale-switch="${switchLang}" class="locale-switch nav-menu-locale" hreflang="${switchHreflang}" lang="${switchHreflang}">${globeIcon}<span>${switchLabel}</span></a><a href="${DOWNLOAD}" data-download-cta>${downloadLabel}</a></nav>${mobileNav}
+    <nav class="nav-menu" id="nav-menu" aria-label="${lang === 'zh' ? '主导航' : 'Primary navigation'}">${lang === 'zh' ? '<a href="/zh/compare/">模型对比</a>' : '<a href="/ai-chat-comparison/">Compare</a>'}<a href="${lang === 'zh' ? '/zh/benchmarks/' : '/benchmarks/'}">${lang === 'zh' ? '评测数据' : 'Benchmarks'}</a><a href="${switchHref}" data-locale-switch="${switchLang}" class="locale-switch nav-menu-locale" hreflang="${switchHreflang}" lang="${switchHreflang}">${globeIcon}<span>${switchLabel}</span></a><a href="${DOWNLOAD}" data-download-cta>${downloadLabel}</a></nav>${mobileNav}
   </div></header>
   <main id="main" class="seo-main"><div class="container seo-container">
     <nav class="seo-breadcrumb" aria-label="Breadcrumb"><ol>${crumbHtml}</ol></nav>
@@ -759,8 +776,8 @@ function htmlPage({
     </article>
   </div></main>
   <footer class="site-footer"><div class="container footer-container"><div class="footer-brand"><span>ModelAny</span></div><nav class="footer-links" aria-label="${lang === 'zh' ? '页脚导航' : 'Footer navigation'}">${lang === 'zh'
-    ? `<a href="/zh/">首页</a><a href="/zh/compare/">模型对比</a><a href="/zh/benchmarks/">评测数据</a><a href="/zh/compare-ai-models/">同题对比教程</a><a href="/zh/privacy.html">隐私</a>`
-    : `<a href="/">Home</a><a href="/compare/">Compare</a><a href="/benchmarks/">Benchmarks</a><a href="/best-for/">Best AI by task</a><a href="/alternatives/">Alternatives</a><a href="/privacy.html">Privacy</a>`}<a href="${switchHref}" data-locale-switch="${switchLang}">${switchLabel}</a><a href="${DOWNLOAD}" data-download-cta>${downloadLabel}</a></nav></div></footer>
+    ? `<a href="/zh/">首页</a><a href="/zh/compare/">模型对比</a><a href="/zh/ask-multiple-ai-at-once/">同时问多个AI</a><a href="/zh/free-ai-no-login/">免登录免费AI</a><a href="/zh/benchmarks/">评测数据</a><a href="/zh/privacy.html">隐私</a>`
+    : `<a href="/">Home</a><a href="/ai-chat-comparison/">Compare</a><a href="/ask-multiple-ai-at-once/">Ask multiple AI</a><a href="/benchmarks/">Benchmarks</a><a href="/best-for/">Best AI by task</a><a href="/alternatives/">Alternatives</a><a href="/privacy.html">Privacy</a>`}<a href="${switchHref}" data-locale-switch="${switchLang}">${switchLabel}</a><a href="${DOWNLOAD}" data-download-cta>${downloadLabel}</a></nav></div></footer>
   <script src="${base}locale.js" defer></script>
   <script src="${base}download.js" defer></script>
   <script src="${base}script.js" defer></script>
@@ -907,11 +924,11 @@ function generateCompare(page, prefix = 'compare', lang = 'en') {
       body: comparisonBody(page, items, lang),
       indexable,
       dateModified: lastmod,
-      localeHref: alternateUrl || (lang === 'zh' ? '/compare/' : '/zh/compare/'),
+      localeHref: alternateUrl || (lang === 'zh' ? '/ai-chat-comparison/' : '/zh/compare/'),
       alternateUrl,
       breadcrumbs: [
         { name: lang === 'zh' ? '首页' : 'Home', href: lang === 'zh' ? '/zh/' : '/' },
-        { name: lang === 'zh' ? '模型对比' : 'Compare', href: lang === 'zh' ? '/zh/compare/' : '/compare/' },
+        { name: lang === 'zh' ? '模型对比' : 'AI Chat Comparison', href: lang === 'zh' ? '/zh/compare/' : '/ai-chat-comparison/' },
         { name: names, href: canonical },
       ],
       extraSchema: {
@@ -1005,75 +1022,100 @@ function launcherEvidenceHtml(modelIds, lang) {
         </section>`;
 }
 
-/** Body for the /ai-chat-comparison/ overview page: evidence tables + method + workflow. */
+function comparePairCardsHtml(pages, section = 'compare', lang = 'en') {
+  return pages.map((page) => {
+    const names = Array.isArray(page.models) && page.models.length
+      ? resolveModels(page.models).map((item) => item.name).join(' vs ')
+      : titleCase(page.keyword);
+    const groups = Array.isArray(page.models) ? sharedBenchmarkGroups(page.models) : [];
+    const wins = new Map();
+    for (const group of groups) {
+      const ranked = [...group.rows].sort((a, b) => b.score - a.score || a.rank - b.rank);
+      const top = ranked[0];
+      if (!top) continue;
+      const tied = ranked.filter((row) => row.score === top.score);
+      for (const row of tied) wins.set(row.product, (wins.get(row.product) || 0) + 1);
+    }
+    const lead = [...wins.entries()].sort((a, b) => b[1] - a[1])[0];
+    const leadNote = lead
+      ? (lang === 'zh'
+        ? `${lead[0]} 在 ${lead[1]}/${groups.length} 项共有测试中分数更高`
+        : `${lead[0]} higher on ${lead[1]}/${groups.length} shared tests`)
+      : (lang === 'zh' ? '查看共有测试分数' : 'Open shared-test scores');
+    const snapshot = groups[0]?.retrievedAt ? String(groups[0].retrievedAt).slice(0, 10) : '';
+    return `<a class="cmp-hub-card" href="/${section}/${page.slug}/">
+            <strong>${esc(names)}</strong>
+            <span class="cmp-hub-stat">${groups.length} ${lang === 'zh' ? '项共有测试' : 'shared tests'}</span>
+            <span>${esc(leadNote)}</span>
+            ${snapshot ? `<span class="cmp-hub-date">${lang === 'zh' ? '快照' : 'snapshot'} ${esc(snapshot)}</span>` : ''}
+          </a>`;
+  }).join('');
+}
+
+/**
+ * Consolidated comparison hub (/ai-chat-comparison/): merges the pairwise scorecards
+ * from /compare/, the 11-model benchmark coverage matrix and blank 9-column worksheet
+ * from /compare-ai-models/, and the per-test leaderboards + 5-step method.
+ */
 function aiChatComparisonBody(page, items, lang) {
+  const coverage = modelCoverageHtml(lang);
   const evidence = launcherEvidenceHtml(page.models, lang);
-  return `<div class="quick-verdict">
-          <h2>${lang === 'zh' ? '什么样的 AI 对比才可用' : 'What a usable AI chat comparison looks like'}</h2>
-          <p>${lang === 'zh'
-            ? '大多数「AI 对比」页面给的是营销话术堆出来的排名。可用的对比只取决于三件事：每个模型拿到<strong>同一条提示词</strong>、回答<strong>并排阅读</strong>、结论挂在你真实拥有的任务上。本页同时保住这两半：下面是我们持续追踪的公开测试数据（带日期与来源），以及在你自己的提示词上一键复现同一对比的方法。'
-            : 'Most “AI chat comparison” pages hand you a ranking built from marketing claims or cherry-picked demos. A comparison is only usable when three things hold: every model gets <strong>the same prompt</strong>, the answers are read <strong>side by side</strong>, and the conclusion is tied to a task you actually have. This page keeps both halves of that standard: the latest public test data we track (dated and sourced below), and the method to run the same comparison on your own prompts in one click.'}</p>
+  const publishablePairs = comparePages.filter((p) => !p.canonicalSlug && hasSharedBenchmarkData(p.models));
+  const pairCards = comparePairCardsHtml(publishablePairs, 'compare', 'en');
+  const worksheetRows = [
+    'ChatGPT',
+    'Claude',
+    'Gemini',
+    'DeepSeek',
+    'Grok',
+    'Kimi',
+    'Qwen',
+    'Doubao',
+    'GLM (ChatGLM)',
+    'Tencent Yuanbao',
+    'Wenxiaoyan (ERNIE)',
+  ].map((name) => `<tr><th scope="row">${esc(name)}</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('\n              ');
+
+  return `<div class="quick-verdict cmp-hero">
+          <p class="cmp-kicker">AI chat &amp; model comparison hub</p>
+          <h2>Compare AI models with dated public benchmarks—and your own prompt</h2>
+          <p>Whether you search for an <strong>AI chat comparison</strong>, want to <strong>compare AI models</strong> across coding, reasoning and writing, or need an honest <strong>AI model comparison table</strong> for ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao and GLM, rankings built from cherry-picked demos fail the moment you test a real task. A comparison only holds up when every model receives <strong>the identical prompt</strong>, answers are judged <strong>side by side</strong>, and public benchmark scores stay separated by test with exact model versions.</p>
+          <p>This hub consolidates all three layers in one place: the 11-model public-evidence coverage matrix, head-to-head pairwise scorecards, and a blank same-prompt worksheet you can run in one click with ModelAny.</p>
         </div>
-        <section class="seo-section" aria-labelledby="intent-split-heading">
-          <h2 id="intent-split-heading">${lang === 'zh' ? '先分清：你要找的是工具，还是选型方法' : 'Which question are you actually asking?'}</h2>
-          <p>${lang === 'zh'
-            ? '「AI comparison」在搜索里混着两种意图。本页只负责第二种：<strong>怎么对比、证据从哪里来、分数怎么读</strong>。如果你要的是「在同一屏里输入一次、看到多个模型的回答」，那是产品功能，请直接去首页或对比工作流页，不必在本页里找安装按钮。'
-            : '“AI comparison” mixes two intents in search. This page owns the second one: <strong>how to compare, where the evidence comes from, and how to read the scores</strong>. If what you want is the product itself—type once and see several answers on one screen—that lives on the homepage and the comparison workflow page, not here.'}</p>
-          <ul class="seo-index-list">
-            <li>${lang === 'zh'
-              ? '<a href="/">ModelAny 首页</a>：一次提问，最多 11 个 AI 官网并排作答（产品功能与安装入口）'
-              : '<a href="/">ModelAny homepage</a>: one prompt to up to 11 official AI sites, answers side by side (product features and install)'}</li>
-            <li>${lang === 'zh'
-              ? '<a href="/compare-ai-models/">同一提示词对比多个模型</a>：可复制的对比流程、11 模型覆盖表与实测工作表'
-              : '<a href="/compare-ai-models/">Compare AI models with the same prompt</a>: repeatable workflow, 11-model coverage table and test sheet'}</li>
-            <li>${lang === 'zh'
-              ? '<a href="/side-by-side-ai-comparison/">并排对比 AI 答案的方法</a>：评分标准、常见误区与如何把一轮对比变成记录'
-              : '<a href="/side-by-side-ai-comparison/">Side-by-side AI comparison method</a>: scoring rubric, common mistakes, and how to turn one run into a record'}</li>
-            <li>${lang === 'zh'
-              ? '<a href="/benchmarks/">按场景浏览公开评测</a>：每个分数附精确模型版本、抓取时间与原始排行榜'
-              : '<a href="/benchmarks/">Browse public benchmarks by scenario</a>: every score with exact model version, retrieval date and source leaderboard'}</li>
-          </ul>
+        ${coverage}
+        <section class="seo-section" aria-labelledby="pairwise-comparisons-heading">
+          <h2 id="pairwise-comparisons-heading">Head-to-head AI model comparisons (shared public tests)</h2>
+          <p>Each comparison below pairs two models only in public benchmark categories where both appear together—Arena human preference votes, SWE-bench Verified real-issue patches, and LiveBench objective tasks—with bar charts, exact model versions and source links. For three-way checks, run <a href="/chatgpt-vs-claude-vs-gemini-same-prompt/">ChatGPT vs Claude vs Gemini on the same prompt</a>.</p>
+          <div class="cmp-hub-grid">${pairCards}</div>
         </section>
         ${evidence}
         <section class="seo-section" aria-labelledby="method-heading">
-          <h2 id="method-heading">${lang === 'zh' ? '在你自己的提示词上复现：五步法' : 'Run the comparison on your own prompts: the five-step method'}</h2>
+          <h2 id="method-heading">How to compare AI models on your own prompt: 5-step workflow</h2>
           <ol>
-            <li><strong>${lang === 'zh' ? '先固定任务。' : 'Fix the task first.'}</strong> ${lang === 'zh' ? '选一个真实任务，并在阅读任何回答之前写下“好答案必须包含什么”。' : 'Pick a real task—fix this failing test, draft this reply, summarize this contract clause—and write down what a good answer must contain before you read any model.'}</li>
-            <li><strong>${lang === 'zh' ? '冻结提示词。' : 'Freeze one prompt.'}</strong> ${lang === 'zh' ? '只写一次，原样发给每个模型。手打重写会漂移，漂移测的是你的打字而不是模型。' : 'Word it once and send the identical text everywhere. Retyped prompts drift, and drifted prompts measure your typing, not the models.'}</li>
-            <li><strong>${lang === 'zh' ? '同时发出。' : 'Send to every model at once.'}</strong> ${lang === 'zh' ? '在 ModelAny 中勾选模型并发送，各官网用你自己的账号作答。' : 'In ModelAny, tick the models—ChatGPT, Claude, Gemini, DeepSeek, Grok, Tencent Yuanbao, Wenxin, Qwen, Doubao, Kimi, GLM—and send. Each official site answers under your own account.'}</li>
-            <li><strong>${lang === 'zh' ? '按四个维度打分。' : 'Score on four axes.'}</strong> ${lang === 'zh' ? '事实准确性、对着标准的完整度、修改成本、耗时。记录谁给了出处、谁在含糊、谁在编造。' : 'Factual accuracy (verifiable claims), completeness against your criteria, edit cost (what you had to fix), and speed. Note who cited sources, who hedged, who invented.'}</li>
-            <li><strong>${lang === 'zh' ? '换一类任务再跑一次。' : 'Re-run on a second task before deciding.'}</strong> ${lang === 'zh' ? '一条提示词只是一个数据点；两三类任务才能看出模式——上面的表格说的正是这件事。' : 'One prompt makes a data point; two or three different task types make a pattern. Models lead in different categories—the tables above say the same thing.'}</li>
+            <li><strong>Fix the task first.</strong> Pick a real deliverable—fix a failing test, draft a client reply, audit a SQL query—and write down what a usable answer must contain before reading any model.</li>
+            <li><strong>Freeze one prompt.</strong> Word it once and send the identical text everywhere. Retyping per tab introduces wording drift that measures your typing, not the models.</li>
+            <li><strong>Send to every selected model at once.</strong> Use <a href="/ask-multiple-ai-at-once/">ModelAny to ask multiple AI at once</a>—ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM, Tencent Yuanbao and Wenxiaoyan—under your own official accounts.</li>
+            <li><strong>Score on four checkable axes.</strong> Factual accuracy, instruction compliance, edit cost (minutes to fix), and elapsed time. For a dedicated rubric, see the <a href="/side-by-side-ai-comparison/">side-by-side AI comparison method</a>.</li>
+            <li><strong>Re-run on a second task type before standardizing.</strong> One prompt is a single data point; two or three distinct tasks reveal which model consistently saves editing time.</li>
           </ol>
-          <p>The full walkthrough with a scoring rubric is in the <a href="/side-by-side-ai-comparison/">side-by-side comparison method</a>; the three-way version is in <a href="/chatgpt-vs-claude-vs-gemini-same-prompt/">ChatGPT vs Claude vs Gemini on the same prompt</a>.</p>
         </section>
         <section class="seo-section" aria-labelledby="scorecard-heading">
-          <h2 id="scorecard-heading">${lang === 'zh' ? '同题实测表：一条起始提示词，11 个模型' : 'The same-prompt test sheet: one starter prompt, 11 models'}</h2>
-          <p>${lang === 'zh'
-            ? '下面这条起始提示词同时考察事实准确性、格式遵循与可执行性。原样复制发给 11 个模型，然后逐格填写你自己的实测结果——这张表在发表时是空白的，因为只有你的任务才能填满它。'
-            : 'The starter prompt below tests factual accuracy, instruction-following, and actionability at once. Copy it verbatim to all 11 models, then fill in your own results—this sheet ships blank because only your task can fill it in.'}</p>
-          <div class="seo-prompt"><p>${lang === 'zh'
-            ? '「用 200 字以内说明：为什么同一道数学题两个 AI 会给出不同答案？给出 3 个可核对的原因，每个原因配一个我能自己验证的检查方法。最后用一句话说明你会优先信任哪种回答。」'
-            : '"In 200 words or fewer: why can two AI models give different answers to the same math problem? Give 3 checkable reasons, each with a verification step I can run myself. End with one sentence on which kind of answer I should trust first."}'}</p></div>
+          <h2 id="scorecard-heading">Blank 11-model same-prompt worksheet — fill in your own run</h2>
+          <p>This worksheet is intentionally blank: ModelAny does not pre-fill synthetic rankings across all eleven web apps. Copy the narrow verification prompt below verbatim, record the exact model string shown in each UI picker, and score one row at a time.</p>
+          <div class="seo-prompt"><p>"In 150 words or fewer: why can a database index make some queries slower? Name one case where adding an index hurts, give me one check I can run to see the effect, and end with the single assumption your answer depends on."</p></div>
           <div class="seo-table-wrap">
             <table class="seo-table">
-              <caption>${lang === 'zh' ? '11 模型同题实测记录表（自行填写）' : 'Same-prompt test sheet for 11 models (fill in your own results)'}</caption>
-              <thead><tr><th>${lang === 'zh' ? '模型' : 'Model'}</th><th>${lang === 'zh' ? '事实准确' : 'Factual accuracy'}</th><th>${lang === 'zh' ? '格式遵循' : 'Format compliance'}</th><th>${lang === 'zh' ? '修改成本' : 'Edit cost'}</th><th>${lang === 'zh' ? '耗时' : 'Time'}</th></tr></thead>
-              <tbody>${(lang === 'zh'
-                ? ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', '腾讯元宝', '文心一言', '通义千问', '豆包', 'Kimi', 'GLM']
-                : ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', 'Tencent Yuanbao', 'Wenxin', 'Qwen', 'Doubao', 'Kimi', 'GLM'])
-                .map((name) => `<tr><th scope="row">${esc(name)}</th><td></td><td></td><td></td><td></td></tr>`).join('\n              ')}</tbody>
+              <caption>Blank same-prompt worksheet — record live versions and scores after you run the prompt</caption>
+              <thead><tr><th>Model / site</th><th>Version shown in UI</th><th>Date tested</th><th>Account tier</th><th>Factual accuracy (1-5)</th><th>Instruction compliance (1-5)</th><th>Edit cost (1-5)</th><th>Time (s)</th><th>Notes: inventions, hedges or omissions</th></tr></thead>
+              <tbody>${worksheetRows}</tbody>
             </table>
           </div>
-          <p class="seo-note">${lang === 'zh'
-            ? '打分口径与第 4 步一致：每格记录 1-5 分或一句话事实。同一格不要跨任务复用——结论只对同类任务成立。'
-            : 'Score each cell 1-5 or write a one-line fact, matching step 4. Never reuse a cell across task types—the conclusion only holds for tasks of that kind.'}</p>
+          <p class="seo-note">Record the exact UI model version every time—silent model updates invalidate undated comparisons faster than anything else.</p>
         </section>
         <section class="seo-section" aria-labelledby="oneclick-heading">
-          <h2 id="oneclick-heading">${lang === 'zh' ? '一键替代十一个标签页' : 'One click instead of eleven tabs'}</h2>
-          <p>${lang === 'zh'
-            ? '手动对比意味着逐个打开网站、粘贴提示词、在标签页之间来回对照。ModelAny 是免费的 Chrome / Edge 扩展，把一条提示词发给最多 11 个 AI 官网——ChatGPT、Claude、Gemini、DeepSeek、Grok、Kimi、通义千问、豆包、GLM、腾讯元宝、文小言——并排展示回答。它使用你已有的登录会话：无需 API Key、无订阅，也没有 ModelAny 服务器中转。'
-            : 'Manual comparison means opening each site, pasting the prompt, and juggling tabs until context falls apart. ModelAny is a free Chrome and Edge extension that sends one prompt to up to 11 official AI sites—ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM, Tencent Yuanbao and Wenxiaoyan—and lines the answers up side by side. It uses the sessions you already have: no API key, no subscription, and no ModelAny server in the middle. Drafts, settings, and history stay in your browser.'}</p>
-          <p>New here? Start with <a href="/ask-multiple-ai-at-once/">how to ask multiple AI at once</a>, or the <a href="/compare-ai-models/">same-prompt model comparison workflow</a>.</p>
+          <h2 id="oneclick-heading">One prompt box instead of eleven browser tabs</h2>
+          <p>ModelAny is a free, local-first Chrome and Edge extension that sends one prompt to up to 11 official AI sites under your existing logins—no API key, no credit pack, and no ModelAny server in the middle. When one provider hits a cap mid-test, you can <a href="/chatgpt-usage-limit-workaround/">bypass the ChatGPT message limit</a> by <a href="/continue-chat-in-another-ai/">continuing your conversation with AI</a> in Claude, Gemini or DeepSeek with context intact, or export the finished run to Markdown, Word or PDF.</p>
+          <p>Next steps: <a href="/ask-multiple-ai-at-once/">Ask multiple AI at once</a> · <a href="/side-by-side-ai-comparison/">Side-by-side AI comparison rubric</a> · <a href="/benchmarks/">Public AI benchmarks by scenario</a>.</p>
         </section>`;
 }
 
@@ -1189,10 +1231,9 @@ function generateProductPage(page) {
     : [];
   const relatedHrefs = new Set((copy?.related || []).map((item) => item.href));
   const treeHtml = guideSetHtml({ parentPage, childPages, siblingPages }, relatedHrefs, lang);
-  // The comparison-cluster hub carries the filled public-evidence matrix for
-  // all eleven launcher models; the blank worksheet above it is still the part
-  // only the reader can complete.
-  const coverage = page.slug === 'compare-ai-models' ? modelCoverageHtml(lang) : '';
+  // In EN, /ai-chat-comparison/ embeds the 11-model matrix directly inside
+  // aiChatComparisonBody; in ZH, /zh/compare-ai-models/ continues to render it.
+  const coverage = page.slug === 'compare-ai-models' && lang === 'zh' ? modelCoverageHtml(lang) : '';
   const body = (page.special === 'ai-chat-comparison'
     ? aiChatComparisonBody(page, items, lang)
     : productBody(page, items, lang, copy)) + (coverage ? `\n        ${coverage}` : '') + (treeHtml ? `\n        ${treeHtml}` : '');
@@ -1206,6 +1247,7 @@ function generateProductPage(page) {
         { name: lang === 'zh' ? '首页' : 'Home', href: lang === 'zh' ? '/zh/' : '/' },
         { name: h1, href: canonical },
       ];
+  const resolvedAlternateUrl = page.alternateUrl !== undefined ? page.alternateUrl : page.localePath;
   return {
     path,
     url: canonical,
@@ -1221,7 +1263,7 @@ function generateProductPage(page) {
       indexable: true,
       dateModified: CONTENT_UPDATED,
       localeHref: page.localePath || (lang === 'zh' ? '/' : '/zh/'),
-      alternateUrl: page.localePath,
+      alternateUrl: resolvedAlternateUrl,
       eyebrow: copy?.eyebrow ? `${copy.eyebrow} · ${CONTENT_UPDATED}` : undefined,
       faqItems: copy?.faqs,
       ctaHeading: copy?.ctaHeading,
@@ -1304,6 +1346,8 @@ function relatedGuidesHtml(page, section, items) {
     }
   }
 
+  push('/ai-chat-comparison/', 'AI chat & model comparison hub');
+  push('/ask-multiple-ai-at-once/', 'Ask multiple AI at once with one prompt');
   push('/benchmarks/', 'AI model benchmarks by scenario');
   push('/ai-browser-extension/', 'ModelAny browser extension overview');
 
@@ -1390,33 +1434,7 @@ function generateHub(section, label, pages, lang = 'en', title, options = {}) {
       : titleCase(page.keyword);
     return `<li><a href="/${section}/${page.slug}/">${esc(names)} 公开评测对比</a></li>`;
   }).join('');
-  const compareCards = listablePages.map((page) => {
-    const names = Array.isArray(page.models) && page.models.length
-      ? resolveModels(page.models).map((item) => item.name).join(' vs ')
-      : titleCase(page.keyword);
-    const groups = Array.isArray(page.models) ? sharedBenchmarkGroups(page.models) : [];
-    const wins = new Map();
-    for (const group of groups) {
-      const ranked = [...group.rows].sort((a, b) => b.score - a.score || a.rank - b.rank);
-      const top = ranked[0];
-      if (!top) continue;
-      const tied = ranked.filter((row) => row.score === top.score);
-      for (const row of tied) wins.set(row.product, (wins.get(row.product) || 0) + 1);
-    }
-    const lead = [...wins.entries()].sort((a, b) => b[1] - a[1])[0];
-    const leadNote = lead
-      ? (lang === 'zh'
-        ? `${lead[0]} 在 ${lead[1]}/${groups.length} 项共有测试中分数更高`
-        : `${lead[0]} higher on ${lead[1]}/${groups.length} shared tests`)
-      : (lang === 'zh' ? '查看共有测试分数' : 'Open shared-test scores');
-    const snapshot = groups[0]?.retrievedAt ? String(groups[0].retrievedAt).slice(0, 10) : '';
-    return `<a class="cmp-hub-card" href="/${section}/${page.slug}/">
-            <strong>${esc(names)}</strong>
-            <span class="cmp-hub-stat">${groups.length} ${lang === 'zh' ? '项共有测试' : 'shared tests'}</span>
-            <span>${esc(leadNote)}</span>
-            ${snapshot ? `<span class="cmp-hub-date">${lang === 'zh' ? '快照' : 'snapshot'} ${esc(snapshot)}</span>` : ''}
-          </a>`;
-  }).join('');
+  const compareCards = comparePairCardsHtml(listablePages, section, lang);
   const indexable = listablePages.length > 0;
   const hubCopy = {
     'best-for': 'Practical guides for choosing an AI workflow by task. Each page covers what to evaluate, where public benchmarks apply, and how to validate the same prompt.',
@@ -1425,8 +1443,8 @@ function generateHub(section, label, pages, lang = 'en', title, options = {}) {
     pricing: 'Cost-planning guides focused on your usage patterns, official documentation, and migration risk.',
   };
   const compareBody = lang === 'zh'
-    ? `<div class="quick-verdict cmp-hero"><p class="cmp-kicker">公开证据对照</p><h2>先看分数图，再谈选择</h2><p>下面每个对比页只使用两个模型共同出现在同一公开评测类别里的结果，并配上条形图、精确模型版本与抓取时间。不同来源的分数不能相加，也不把任何单一分数当作「全面第一」。</p></div><section class="seo-section"><h2>已发布的模型对比</h2><div class="cmp-hub-grid">${compareCards}</div></section><section class="seo-section"><h2>三方对比怎么读</h2><p>「ChatGPT vs Gemini vs Claude」这类三方搜索没有现成的三方榜单可引用，只能拆成三条两两对比。请分别阅读它们的共有评测类别，再用同一提示词亲自验证，而不是把三个分数合成一个总排名。</p><ul class="seo-index-list"><li><a href="/zh/compare/chatgpt-vs-claude/">ChatGPT vs Claude</a></li><li><a href="/zh/compare/chatgpt-vs-gemini/">ChatGPT vs Gemini</a></li><li><a href="/zh/compare/claude-vs-gemini/">Claude vs Gemini</a></li></ul></section><section class="seo-section"><h2>用同一提示词自行验证</h2><p>先固定任务与合格标准，再并排检查事实、修改成本与各站点限制。</p><ul class="seo-index-list"><li><a href="/zh/compare-ai-models/">对比大模型：同一提示词并排验证</a></li><li><a href="/zh/benchmarks/">按场景查看全部公开评测数据</a></li><li><a href="/zh/ai-browser-extension/">AI 浏览器插件说明</a></li></ul></section><section class="seo-section"><h2>这些对比页如何审校</h2><p>每页保留原始排行榜链接、抓取时间、指标口径、精确模型版本与测试局限。</p><p><a href="/zh/benchmarks/">浏览按场景整理的全部公开评测数据</a></p></section>`
-    : `<div class="quick-verdict cmp-hero"><p class="cmp-kicker">Evidence first</p><h2>See the scores, then pick a pair</h2><p>Every comparison below uses results where the models appear in the same public benchmark category. Charts, exact model versions, and source links stay on the page. Metrics stay separate, and no single score is treated as a universal ranking.</p></div><section class="seo-section"><h2>Published AI model comparisons</h2><div class="cmp-hub-grid">${compareCards}</div></section><section class="seo-section"><h2>ChatGPT vs Gemini vs Claude</h2><p>Searches for three-way comparisons still resolve to pairwise evidence. Read each shared-benchmark page, then run the same prompt in ModelAny instead of treating a single blended score as a ranking.</p><ul class="seo-index-list"><li><a href="/compare/chatgpt-vs-claude/">ChatGPT vs Claude</a></li><li><a href="/compare/chatgpt-vs-gemini/">ChatGPT vs Gemini</a></li><li><a href="/compare/claude-vs-gemini/">Claude vs Gemini</a></li></ul></section><section class="seo-section"><h2>Try the same prompt yourself</h2><p>Define a repeatable task, compare answers side by side, and review editing cost before choosing a workflow.</p><ul class="seo-index-list"><li><a href="/compare-ai-models/">Compare AI models with the same prompt</a></li><li><a href="/side-by-side-ai-comparison/">Side-by-side AI comparison workflow</a></li><li><a href="/ai-browser-extension/">ChatGPT Chrome extension for comparing models</a></li></ul></section><section class="seo-section"><h2>How these comparisons are reviewed</h2><p>Each page preserves the source leaderboard, retrieval time, metric, exact model version, and stated test limitations.</p><p><a href="/benchmarks/">Browse all benchmark snapshots by scenario</a></p></section>`;
+    ? `<div class="quick-verdict cmp-hero"><p class="cmp-kicker">公开证据对照</p><h2>先看分数图，再谈选择</h2><p>下面每个对比页只使用两个模型共同出现在同一公开评测类别里的结果，并配上条形图、精确模型版本与抓取时间。不同来源的分数不能相加，也不把任何单一分数当作「全面第一」。</p></div><section class="seo-section"><h2>已发布的模型对比</h2><div class="cmp-hub-grid">${compareCards}</div></section><section class="seo-section"><h2>三方对比怎么读</h2><p>「ChatGPT vs Gemini vs Claude」这类三方搜索没有现成的三方榜单可引用，只能拆成三条两两对比。请分别阅读它们的共有评测类别，再用同一提示词亲自验证，而不是把三个分数合成一个总排名。</p><ul class="seo-index-list"><li><a href="/zh/compare/chatgpt-vs-claude/">ChatGPT vs Claude</a></li><li><a href="/zh/compare/chatgpt-vs-gemini/">ChatGPT vs Gemini</a></li><li><a href="/zh/compare/claude-vs-gemini/">Claude vs Gemini</a></li></ul></section><section class="seo-section"><h2>用同一提示词自行验证</h2><p>先固定任务与合格标准，再并排检查事实、修改成本与各站点限制。</p><ul class="seo-index-list"><li><a href="/zh/ask-multiple-ai-at-once/">同时问多个 AI：一次提问让 11 个官网并排作答</a></li><li><a href="/zh/compare-ai-models/">对比大模型：同一提示词并排验证</a></li><li><a href="/zh/benchmarks/">按场景查看全部公开评测数据</a></li><li><a href="/zh/ai-browser-extension/">AI 浏览器插件说明</a></li></ul></section><section class="seo-section"><h2>这些对比页如何审校</h2><p>每页保留原始排行榜链接、抓取时间、指标口径、精确模型版本与测试局限。</p><p><a href="/zh/benchmarks/">浏览按场景整理的全部公开评测数据</a></p></section>`
+    : `<div class="quick-verdict cmp-hero"><p class="cmp-kicker">Evidence first</p><h2>See the scores, then pick a pair</h2><p>Every comparison below uses results where the models appear in the same public benchmark category. Charts, exact model versions, and source links stay on the page. Metrics stay separate, and no single score is treated as a universal ranking.</p></div><section class="seo-section"><h2>Published AI model comparisons</h2><div class="cmp-hub-grid">${compareCards}</div></section><section class="seo-section"><h2>ChatGPT vs Gemini vs Claude</h2><p>Searches for three-way comparisons still resolve to pairwise evidence. Read each shared-benchmark page, then run the same prompt in ModelAny instead of treating a single blended score as a ranking.</p><ul class="seo-index-list"><li><a href="/compare/chatgpt-vs-claude/">ChatGPT vs Claude</a></li><li><a href="/compare/chatgpt-vs-gemini/">ChatGPT vs Gemini</a></li><li><a href="/compare/claude-vs-gemini/">Claude vs Gemini</a></li></ul></section><section class="seo-section"><h2>Try the same prompt yourself</h2><p>Define a repeatable task, compare answers side by side, and review editing cost before choosing a workflow.</p><ul class="seo-index-list"><li><a href="/ai-chat-comparison/">AI chat &amp; model comparison hub</a></li><li><a href="/side-by-side-ai-comparison/">Side-by-side AI comparison workflow</a></li><li><a href="/ai-browser-extension/">ChatGPT Chrome extension for comparing models</a></li></ul></section><section class="seo-section"><h2>How these comparisons are reviewed</h2><p>Each page preserves the source leaderboard, retrieval time, metric, exact model version, and stated test limitations.</p><p><a href="/benchmarks/">Browse all benchmark snapshots by scenario</a></p></section>`;
   const foldBody = lang === 'zh'
     ? `<div class="quick-verdict"><h2>按意图浏览</h2><p>${esc(options.zhIntro || `${label} 页面各自对应一个明确的搜索与选择意图。`)}</p></div><section class="seo-section"><h2>${label}</h2><ul class="seo-index-list">${zhLinks}</ul></section><section class="seo-section"><h2>使用说明</h2><p>价格、可用性与模型行为都可能变化。请打开官方来源，用代表性任务实测，并在重要决策上保留人工复核。</p></section>`
     : '';
@@ -1501,17 +1519,18 @@ function pruneRemovedCompareDirs() {
     ...mergeRedirects.map((item) => item.source.replace(/\/$/, '').replace(/^\//, '')),
   ]);
   for (const rel of pruneTargets) {
-    const prunable = rel === 'zh/compare' || rel === 'free'
+    const prunable = rel === 'compare' || rel === 'compare-ai-models' || rel === 'zh/compare' || rel === 'free'
       || rel.startsWith('compare/') || rel.startsWith('zh/compare/')
       || rel.startsWith('free/') || rel.startsWith('alternatives/');
     if (!prunable) continue;
     if (keep.has(rel)) continue;
     const full = join(ROOT, rel);
-    if (rel === 'zh/compare') {
+    if (rel === 'compare' || rel === 'zh/compare') {
+      // Keep child pair directories (e.g. compare/chatgpt-vs-claude/) intact;
+      // only remove the hub index.html when the hub itself is redirected.
       const hub = join(full, 'index.html');
       if (existsSync(hub)) rmSync(hub, { force: true });
-    } else if (rel === 'free') {
-      // /free/ is retired as a hub; the whole tree is redirected away.
+    } else if (rel === 'free' || rel === 'compare-ai-models') {
       if (existsSync(full)) rmSync(full, { recursive: true, force: true });
     } else if (existsSync(full)) {
       rmSync(full, { recursive: true, force: true });
@@ -1542,22 +1561,25 @@ function writeSitemap(records) {
     '/zh/privacy.html': { en: '/privacy.html', zh: '/zh/privacy.html' },
     '/ai-browser-extension/': { en: '/ai-browser-extension/', zh: '/zh/ai-browser-extension/' },
     '/zh/ai-browser-extension/': { en: '/ai-browser-extension/', zh: '/zh/ai-browser-extension/' },
-    '/compare-ai-models/': { en: '/compare-ai-models/', zh: '/zh/compare-ai-models/' },
-    '/zh/compare-ai-models/': { en: '/compare-ai-models/', zh: '/zh/compare-ai-models/' },
     '/how-to-use/': { en: '/how-to-use/', zh: '/zh/how-to-use/' },
     '/zh/how-to-use/': { en: '/how-to-use/', zh: '/zh/how-to-use/' },
     '/export-chatgpt-conversation/': { en: '/export-chatgpt-conversation/', zh: '/zh/export-ai-chat/' },
     '/zh/export-ai-chat/': { en: '/export-chatgpt-conversation/', zh: '/zh/export-ai-chat/' },
+    '/export-chatgpt-conversation-to-pdf/': { en: '/export-chatgpt-conversation-to-pdf/', zh: '/zh/export-chatgpt-conversation-to-pdf/' },
+    '/zh/export-chatgpt-conversation-to-pdf/': { en: '/export-chatgpt-conversation-to-pdf/', zh: '/zh/export-chatgpt-conversation-to-pdf/' },
+    '/chatgpt-usage-limit-workaround/': { en: '/chatgpt-usage-limit-workaround/', zh: '/zh/chatgpt-usage-limit-workaround/' },
+    '/zh/chatgpt-usage-limit-workaround/': { en: '/chatgpt-usage-limit-workaround/', zh: '/zh/chatgpt-usage-limit-workaround/' },
+    '/ask-multiple-ai-at-once/': { en: '/ask-multiple-ai-at-once/', zh: '/zh/ask-multiple-ai-at-once/' },
+    '/zh/ask-multiple-ai-at-once/': { en: '/ask-multiple-ai-at-once/', zh: '/zh/ask-multiple-ai-at-once/' },
     '/youtube-video-summarizer/': { en: '/youtube-video-summarizer/', zh: '/zh/video-summary/' },
     '/zh/video-summary/': { en: '/youtube-video-summarizer/', zh: '/zh/video-summary/' },
     '/continue-chat-in-another-ai/': { en: '/continue-chat-in-another-ai/', zh: '/zh/continue-in-another-ai/' },
     '/zh/continue-in-another-ai/': { en: '/continue-chat-in-another-ai/', zh: '/zh/continue-in-another-ai/' },
     '/ai-chat-memory/': { en: '/ai-chat-memory/', zh: '/zh/ai-memory/' },
     '/zh/ai-memory/': { en: '/ai-chat-memory/', zh: '/zh/ai-memory/' },
-    // The comparison hubs are language equivalents: /compare/ and /zh/compare/
-    // each list the pairs published for that language.
-    '/compare/': { en: '/compare/', zh: '/zh/compare/' },
-    '/zh/compare/': { en: '/compare/', zh: '/zh/compare/' },
+    // Consolidated English comparison hub (/ai-chat-comparison/) pairs with /zh/compare/.
+    '/ai-chat-comparison/': { en: '/ai-chat-comparison/', zh: '/zh/compare/' },
+    '/zh/compare/': { en: '/ai-chat-comparison/', zh: '/zh/compare/' },
     '/free-ai-no-login/': { en: '/free-ai-no-login/', zh: '/zh/free-ai-no-login/' },
     '/zh/free-ai-no-login/': { en: '/free-ai-no-login/', zh: '/zh/free-ai-no-login/' },
   };
@@ -1606,15 +1628,14 @@ for (const page of pricingPages) records.push(generateDraft(page, 'pricing', res
 for (const page of productPages) records.push(generateProductPage(page));
 
 records.push(
-  generateHub('compare', 'AI model comparisons', comparePages.filter((page) => !page.canonicalSlug && hasSharedBenchmarkData(page.models)), 'en', 'AI Model Comparisons: Public Scores and Charts | ModelAny', {
-    localeHref: '/zh/compare/',
-    alternateUrl: '/zh/compare/',
-  }),
+  // /compare/ and /compare-ai-models/ are permanently 301-consolidated into
+  // /ai-chat-comparison/, leaving two English comparison targets:
+  // /ai-chat-comparison/ (main compare hub) and /side-by-side-ai-comparison/.
   generateHub('zh/compare', '模型对比', zhComparePages.filter((page) => !page.canonicalSlug && hasSharedBenchmarkData(page.models)), 'zh', '大模型对比：最新公开分数、图表与同题验证 | ModelAny', {
-    description: 'ChatGPT、Claude、Gemini、DeepSeek、Kimi、GLM 等大模型公开评测对照：共有测试分数、条形图、精确模型版本与抓取时间。分数不合成总排名，并给出同题实测方法。',
-    localeHref: '/compare/',
-    alternateUrl: '/compare/',
-    zhIntro: '每个对比页只使用双方共同出现在同一公开评测类别里的结果，并给出可自行复现的同题实测任务。',
+    description: 'ChatGPT、Claude、Gemini、DeepSeek、Kimi、豆包、通义千问、GLM 等大模型公开评测对照：共有测试分数、条形图、精确模型版本与抓取时间，附同题实测方法。',
+    localeHref: '/ai-chat-comparison/',
+    alternateUrl: '/ai-chat-comparison/',
+    zhIntro: '每个对比页只使用双方共同出现在同一公开评测类别里的结果，一个意图一个页面，并给出可自行复现的同题实测任务。',
   }),
   generateHub('best-for', 'Best AI by use case', bestForPages, 'en', 'Best AI by Use Case: Guides for Every Task | ModelAny'),
   generateHub('alternatives', 'AI alternatives', alternativePages, 'en', 'AI Alternatives: Switch Tools by Constraint | ModelAny'),

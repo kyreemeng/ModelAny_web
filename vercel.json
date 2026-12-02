@@ -128,212 +128,212 @@
     },
     {
       "source": "/compare/chatgpt-vs-copilot",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-vs-copilot/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-vs-perplexity",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-vs-perplexity/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-vs-grok",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-vs-grok/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/deepseek-vs-grok",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/deepseek-vs-grok/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/deepseek-vs-perplexity",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/deepseek-vs-perplexity/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/claude-vs-grok",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/claude-vs-grok/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/gemini-vs-grok",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/gemini-vs-grok/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/perplexity-vs-claude",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/perplexity-vs-claude/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/perplexity-vs-gemini",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/perplexity-vs-gemini/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/perplexity-vs-chatgpt",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/perplexity-vs-chatgpt/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/grok-vs-chatgpt",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/grok-vs-chatgpt/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-chatgpt",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-chatgpt/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-claude",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-claude/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-gemini",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-gemini/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/mistral-vs-chatgpt",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/mistral-vs-chatgpt/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/llama-vs-chatgpt",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/llama-vs-chatgpt/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/claude-vs-gemini-vs-chatgpt",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/claude-vs-gemini-vs-chatgpt/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-claude-gemini",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-claude-gemini/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-deepseek-claude",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-deepseek-claude/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-claude-gemini-deepseek",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-claude-gemini-deepseek/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-claude-gemini-copilot",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/chatgpt-claude-gemini-copilot/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
@@ -408,52 +408,52 @@
     },
     {
       "source": "/compare/cursor-vs-copilot",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/cursor-vs-copilot/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-cursor",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/copilot-vs-cursor/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/cursor-vs-claude-code",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/cursor-vs-claude-code/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/cursor-vs-windsurf",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/cursor-vs-windsurf/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/claude-code-vs-copilot",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
       "source": "/compare/claude-code-vs-copilot/",
-      "destination": "/compare/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     },
     {
@@ -674,6 +674,26 @@
     {
       "source": "/free/ai-no-login/",
       "destination": "/free-ai-no-login/",
+      "permanent": true
+    },
+    {
+      "source": "/compare",
+      "destination": "/ai-chat-comparison/",
+      "permanent": true
+    },
+    {
+      "source": "/compare/",
+      "destination": "/ai-chat-comparison/",
+      "permanent": true
+    },
+    {
+      "source": "/compare-ai-models",
+      "destination": "/ai-chat-comparison/",
+      "permanent": true
+    },
+    {
+      "source": "/compare-ai-models/",
+      "destination": "/ai-chat-comparison/",
       "permanent": true
     }
   ]

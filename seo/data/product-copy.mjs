@@ -57,12 +57,13 @@ const COPY = {
         ]),
       ],
       related: [
-        link('/ai-chat-comparison/', 'AI chat comparison: what the data says'),
+        link('/ai-chat-comparison/', 'AI chat & model comparison hub'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
         link('/export-chatgpt-conversation/', 'Export chats to PDF, Word or Markdown'),
         link('/youtube-video-summarizer/', 'Attach YouTube or Bilibili transcripts'),
-        link('/continue-chat-in-another-ai/', 'Continue a chat in another AI'),
+        link('/continue-chat-in-another-ai/', 'Continue my conversation with AI'),
+        link('/chatgpt-usage-limit-workaround/', 'Bypass ChatGPT message limit'),
         link('/ai-chat-memory/', 'Local AI chat memory'),
-        link('/compare-ai-models/', 'Same-prompt model comparison'),
         link('/ai-browser-extension/', 'ChatGPT Chrome extension overview'),
       ],
       faqs: [
@@ -118,12 +119,14 @@ const COPY = {
         ]),
       ],
       related: [
+        link('/zh/ask-multiple-ai-at-once/', '同时问多个 AI'),
         link('/zh/export-ai-chat/', '导出对话为 PDF / Word / Markdown'),
+        link('/zh/export-chatgpt-conversation-to-pdf/', 'ChatGPT 对话导出 PDF'),
+        link('/zh/chatgpt-usage-limit-workaround/', 'ChatGPT 次数限制解决'),
         link('/zh/video-summary/', '附上 B 站 / YouTube 字幕'),
         link('/zh/continue-in-another-ai/', '换个 AI 继续聊'),
         link('/zh/ai-memory/', '本地 AI 记忆库'),
         link('/zh/compare-ai-models/', '同一提示词对比大模型'),
-        link('/zh/ai-browser-extension/', 'AI 浏览器插件说明'),
       ],
       faqs: [
         {
@@ -231,10 +234,11 @@ const COPY = {
         ]),
       ],
       related: [
+        link('/zh/export-chatgpt-conversation-to-pdf/', 'ChatGPT 对话导出 PDF'),
         link('/zh/how-to-use/', 'ModelAny 使用教程'),
         link('/zh/ai-memory/', '本地 AI 记忆库'),
         link('/zh/continue-in-another-ai/', '换个 AI 继续聊'),
-        link('/zh/compare-ai-models/', '同一提示词对比大模型'),
+        link('/zh/ask-multiple-ai-at-once/', '同时问多个 AI'),
       ],
       faqs: [
         {
@@ -257,89 +261,159 @@ const COPY = {
 
   'export-chatgpt-conversation-to-pdf': {
     en: {
-      eyebrow: 'Export to PDF',
-      leadHeading: 'A ChatGPT conversation you can attach, print and archive',
+      eyebrow: 'Export & print to PDF',
+      leadHeading: 'ChatGPT to PDF: export, download or print a clean conversation',
       lead: [
-        'A PDF is the format to reach for when a conversation is finished and needs to survive: email it to a colleague, print it for a file, or drop it into a folder of records. ChatGPT itself does not offer a per-chat PDF download, but there are three routes that work, and the fastest one takes a single click from the conversation page.',
-        'With ModelAny installed, open the conversation on ChatGPT, click the tab on the right edge of the page and choose PDF. The file is generated in your browser and downloads locally—nothing is uploaded to a ModelAny server. The same toolbar produces PDFs on Claude, Gemini, DeepSeek and other supported sites.',
+        'Whether you search for “ChatGPT to PDF”, want to download a ChatGPT chat as PDF for records, or need to know how to print a ChatGPT conversation to PDF on desktop or Android without cutting off half the thread, ChatGPT itself still has no native per-chat PDF download button. Pressing Ctrl+P directly on chatgpt.com often clips the chat to a single visible screen because the thread lives inside a scrollable container.',
+        'With ModelAny installed on Chrome or Edge, open the conversation on ChatGPT, click the tab on the right edge of the page, and choose PDF. The file is generated locally in your browser and downloads immediately—no upload, no share link left on a server. Below are all working routes, including extension-free printing and Android export.',
       ],
       sections: [
-        section('artifact', 'What the exported PDF looks like', [
-          'The finished file is a clean, paginated PDF you would be comfortable attaching to an email or dropping into a records folder—no browser chrome, no sidebar, no cookie banners. It opens in any PDF reader and prints predictably on A4 or Letter.',
+        section('chatgpt-to-pdf', 'ChatGPT to PDF: three working routes compared', [
+          'Pick the route that matches your device and privacy requirement. Only Route 1 produces a clean, paginated document straight from the open conversation without creating a public link.',
+        ], null, false, {
+          caption: 'Three ways to turn a ChatGPT conversation into a PDF',
+          head: ['Route', 'Works on', 'Formatting & code blocks', 'Privacy / upload'],
+          rows: [
+            ['1. ModelAny right-edge toolbar → PDF', 'Desktop Chrome & Edge (free & Plus)', 'Clean A4/Letter pagination, speaker labels, monospaced code blocks, zero sidebar noise', '100% local in browser; nothing uploaded'],
+            ['2. Share link → Browser Print → Save as PDF', 'Desktop & Android / iOS browsers (no extension)', 'Full thread prints (unlike raw chatgpt.com), but includes web header and can split tables awkwardly', 'Creates a read-only link on OpenAI servers until you delete it'],
+            ['3. OpenAI Settings → Data controls → Export data', 'All accounts (email queue)', 'Arrives as ZIP of JSON/HTML data files—not a per-chat formatted PDF', 'Sent by OpenAI to your account email'],
+          ],
+        }),
+        section('toolbar', 'Route 1: download ChatGPT chat as PDF in one click (desktop)', [
+          'If your goal is to download a ChatGPT chat as PDF onto your computer so it survives even if you delete the online thread, the on-page toolbar is the fastest route:',
         ], [
-          'A header block with the conversation title, the source site, and the export date, so the file is identifiable months later',
-          'Every turn in original order, labeled by speaker (You / ChatGPT), with no interleaved UI text',
-          'Structure kept intact: headings, numbered and bulleted lists, and code in monospaced blocks that survive copy-paste from the PDF',
-          'Images and uploaded attachments appear only if the page exposes them; otherwise the text notes the omission instead of leaving a gap',
-          'No share link and no upload: the file exists only on your disk until you send it somewhere yourself',
-        ]),
-        section('toolbar', 'Route 1: export to PDF from the page (fastest)', [], [
-          'Open the conversation in the ChatGPT web app and let the whole thread render (scroll to the top first)',
-          'Click the ModelAny tab on the right edge of the page',
-          'Choose PDF — the file is generated in your browser and your browser saves it to your download folder',
-          'Check the result: each turn keeps its speaker order, and code stays in monospaced blocks',
+          'Open the conversation in the ChatGPT web app and scroll to the top once so every turn is rendered in the page DOM',
+          'Click the slim ModelAny tab on the right edge of the page',
+          'Select PDF — your browser builds the paginated file locally and saves it straight to your Downloads folder',
+          'Need an editable file or notes format too? Pick Word (.docx) or Markdown from the exact same menu; the same toolbar also works on Claude, Gemini, DeepSeek and Kimi',
         ], true),
-        section('print', 'Route 2: ChatGPT’s share link + your browser’s print dialog', [
-          'Open the conversation, use Share → Create link, then open that link and press Ctrl+P (⌘+P on Mac) and choose Save as PDF. This works without any extension, but the PDF is a print rendering: it can split awkwardly across pages and includes the page chrome. Use it as a fallback on machines where you cannot install extensions.',
-        ]),
-        section('wordings', '“Export ChatGPT to PDF”, “print this chat”, “single conversation”', [
-          'The same job gets searched several ways: “export chatgpt to pdf”, “print chatgpt conversation to pdf”, “how to export a single chatgpt conversation”, “how do you export an entire thread to a word or pdf doc”. They all point at the same three routes described above—one page covers them all, and the steps do not change with the wording.',
-          'One distinction is worth keeping straight. A single conversation is exported from that chat’s own page, one at a time. Every conversation at once is only available through OpenAI’s account-wide data export, which arrives as a ZIP of data files rather than formatted PDFs.',
+        section('print-to-pdf', 'How to print a ChatGPT conversation to PDF (and why Ctrl+P cuts off)', [
+          'If you press Ctrl+P (⌘+P on Mac) directly inside an open ChatGPT tab, Chrome and Safari often print only the 1–2 messages currently visible on screen. That happens because ChatGPT wraps messages inside an inner scroll container rather than letting the document body grow.',
+          'To print a ChatGPT conversation to PDF without installing an extension, flatten the layout through a temporary share page first:',
         ], [
-          '“Export ChatGPT to PDF” — open the chat and pick PDF on the right-edge toolbar (Route 1), or print the share link (Route 2)',
-          '“Print ChatGPT conversation to PDF” — the share-link route is literally a print dialog; Route 1 produces a cleaner file without browser chrome',
-          '“How to export a single ChatGPT conversation” — Route 1 exports exactly one chat, the one currently open',
-          '“Export an entire thread to Word or PDF” — the same toolbar offers Word (.docx) next to PDF, for threads someone else will edit',
-          '“Is there a way to export a ChatGPT conversation?” — yes, without an extension via the share link, and in one click with the toolbar',
-        ]),
-        section('official', 'Route 3: OpenAI’s account data export', [
-          'Settings → Data controls → Export data emails you a ZIP of your entire chat history. It is the only route that covers every chat at once, but it arrives as data files rather than formatted PDFs and can take time to process. Treat it as the archive of last resort, not a day-to-day export.',
-        ]),
-        section('expect', 'What the PDF keeps—and what it leaves out', [
-          'The export renders the turns currently on the page in order, so scroll through the whole thread before exporting. Text, headings and code blocks carry over; images and uploaded attachments may be omitted or replaced with a placeholder, depending on what the page exposes. If a thread is very long, exporting in two passes (top half, then bottom) can beat one giant PDF.',
-        ]),
-        section('privacy', 'Privacy notes', [
-          'Route 1 generates the file in your browser and never uploads the chat. Route 2 publishes a share link on OpenAI’s servers—delete the link when you no longer need it. Route 3 sends your entire history to your own email address.',
+          'Inside the conversation, click Share (top-right) → Create link',
+          'Open that shared URL in a new tab—the shared view renders as a normal vertical web page without the app’s inner scroll lock',
+          'Press Ctrl+P (Windows/Linux) or ⌘+P (Mac), set Destination to Save as PDF, uncheck Headers and footers, and click Save',
+          'Return to ChatGPT Settings → Data controls → Shared links and delete the link if the chat contains private work',
+        ], true),
+        section('android', 'Export ChatGPT conversation to PDF on Android (no app required)', [
+          'Browser extensions like ModelAny run on desktop Chrome and Edge, and the ChatGPT Android app does not have a native “Export to PDF” button. To export a ChatGPT conversation to PDF on Android cleanly, use Android Chrome’s built-in print spooler on a shared link:',
+        ], [
+          'In the ChatGPT Android app (or chatgpt.com in mobile Chrome), open the chat, tap the three-dot menu or Share icon, and tap Share link → Copy link',
+          'Paste and open that link in Chrome on Android so the entire conversation renders on a single scrollable page',
+          'Tap Chrome’s three-dot menu (top-right) → Share… → Print',
+          'At the top printer dropdown, select Save as PDF, choose paper size (Letter or ISO A4), and tap the yellow PDF download circle to save it to your Android Downloads folder (remember to revoke the shared link afterward if private)',
+        ], true),
+        section('artifact', 'What the exported PDF keeps—and what it leaves out', [
+          'A ModelAny PDF includes a header block (conversation title, source site, export date), every rendered turn in speaker order (You / ChatGPT), headings, lists and monospaced code blocks that survive copy-paste. Images and uploaded attachments appear only when exposed in the page DOM; otherwise a clean placeholder notes the omission.',
+          'For account-wide disaster recovery of hundreds of threads at once, use OpenAI’s Settings → Data controls → Export data ZIP alongside per-chat PDFs for the conversations you actually reference or share.',
         ]),
       ],
       related: [
         link('/export-chatgpt-conversation/', 'All ways to export a ChatGPT conversation'),
-        link('/export-chatgpt-conversation-to-markdown/', 'Export to Markdown instead'),
-        link('/download-chatgpt-conversation/', 'Download a conversation as a file'),
+        link('/download-chatgpt-conversation/', 'Download a ChatGPT conversation as a file'),
+        link('/export-chatgpt-conversation-to-markdown/', 'Export ChatGPT to Markdown instead'),
         link('/save-chatgpt-conversation/', 'Save the chat to a searchable library'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
       ],
       faqs: [
         {
           q: 'How do I export a ChatGPT conversation to PDF for free?',
-          a: 'Both main routes are free. With ModelAny installed, open the chat, click the right-edge tab and choose PDF. Without an extension, use Share → Create link, open the link and print it to PDF with your browser. Neither needs a ChatGPT upgrade.',
+          a: 'Both main routes are free. On desktop Chrome or Edge, install ModelAny, open the chat, click the right-edge tab and choose PDF—generated locally with no upload. Without an extension, use Share → Create link, open the link and print it to PDF.',
         },
         {
-          q: 'Why is my exported PDF missing images or file attachments?',
-          a: 'The export is primarily a text record. Attachments may be omitted or represented as placeholders depending on what the ChatGPT page exposes. For an exact visual copy, use the share-link-and-print route instead.',
+          q: 'How do I print a ChatGPT conversation to PDF without it cutting off after page 1?',
+          a: 'Do not press Ctrl+P directly on the live chatgpt.com workspace, which clips to the inner scroll container. Either click PDF on the ModelAny right-edge toolbar for a clean multi-page export, or create a Share link, open that link in a tab, and press Ctrl+P → Save as PDF.',
         },
         {
-          q: 'Can I export a ChatGPT conversation to PDF on my phone?',
-          a: 'ModelAny runs on desktop Chrome and Edge, so on mobile use the share-link route: open the shared link in your mobile browser and use its print/save-to-PDF option.',
+          q: 'How can I export a ChatGPT conversation to PDF on Android?',
+          a: 'Copy a Share link for the chat from the ChatGPT Android app or mobile web, open that link in Chrome for Android, tap Menu (⋮) → Share → Print, select Save as PDF in the printer list, and tap the PDF download icon. Delete the shared link afterward if the thread is sensitive.',
         },
         {
-          q: 'Does the PDF keep code blocks and formatting?',
-          a: 'Text structure—speaker order, lists, monospaced code blocks—is preserved. Fonts follow the export template rather than ChatGPT’s exact page styling.',
+          q: 'How do I download a single ChatGPT chat as PDF instead of my whole history?',
+          a: 'Open that specific conversation and click PDF on the ModelAny right-edge toolbar. OpenAI’s built-in Export data under Settings → Data controls is account-wide only and emails a ZIP of raw JSON/HTML files rather than a single PDF.',
         },
         {
-          q: 'Does this work on Claude, Gemini or DeepSeek chats?',
-          a: 'Yes. The same edge-toolbar PDF export works on every AI site ModelAny supports, using the identical steps.',
+          q: 'Does the PDF keep code blocks, equations and speaker labels?',
+          a: 'Yes—speaker order (You / ChatGPT), headings, numbered/bulleted lists and monospaced code blocks are preserved without sidebar clutter.',
         },
         {
-          q: 'How do I export a single ChatGPT conversation instead of my whole account?',
-          a: 'Open that one conversation and use the right-edge toolbar to save it as PDF, Word or Markdown. That is a per-chat export and works on free accounts. OpenAI’s own export (Settings → Data controls → Export data) is the whole-account route and returns a ZIP of data files, not formatted documents.',
-        },
-        {
-          q: 'How do I print a ChatGPT conversation to PDF?',
-          a: 'Open the conversation, choose Share → Create link, open that link and press Ctrl+P (⌘+P on Mac), then pick Save as PDF. It needs no extension, but the result is a print rendering of the page—headings can split across pages and page chrome is included. The toolbar route produces a cleaner, paginated PDF in one click.',
+          q: 'Does this PDF export work on Claude, Gemini and DeepSeek too?',
+          a: 'Yes. The identical right-edge PDF button works on ChatGPT, Claude, Gemini, DeepSeek, Kimi, Qwen, Doubao, GLM and every other site ModelAny supports.',
         },
       ],
       ctaHeading: 'Export the open chat to PDF in one click',
-      ctaBody: 'Install ModelAny from the official store, open any supported conversation, and pick PDF on the right edge. Free; no API key.',
+      ctaBody: 'Install ModelAny from the official store, open any supported conversation, and pick PDF on the right edge. Free; no API key; nothing uploaded.',
+    },
+    zh: {
+      eyebrow: '导出与打印 PDF',
+      leadHeading: '把 ChatGPT 对话导出为干净的 PDF（桌面端一键生成 + 安卓保存法）',
+      lead: [
+        'ChatGPT 网页版和手机 App 至今没有提供「单条对话直接下载为 PDF」的按钮；如果你直接在 chatgpt.com 页面按 Ctrl+P 打印，往往只会截出当前屏幕可见的一页半内容（因为对话被包在局部滚动容器里）。',
+        '在桌面端 Chrome 或 Edge 安装免费的 ModelAny 后，打开任意对话，点击页面右侧边缘的 ModelAny 小标签并选 PDF，浏览器就会在本地生成带说话人标记与代码块排版的分页 PDF——不经过任何服务器，也不会生成公开链接。下面同时给出免插件打印法与 Android 手机保存 PDF 的完整步骤。',
+      ],
+      sections: [
+        section('routes', 'ChatGPT 转 PDF 的三种路径对照', [
+          '根据你当前的设备（电脑或手机）与隐私要求选择对应方案：',
+        ], null, false, {
+          caption: '三种把 ChatGPT 对话变成 PDF 的方法对比',
+          head: ['方式', '适用设备', '排版与代码块效果', '隐私与数据路径'],
+          rows: [
+            ['1. ModelAny 右侧工具条 → PDF', '桌面端 Chrome / Edge（免费及会员账号通用）', '自动 A4 分页、保留提问/回答角色与等宽代码块、无网页侧栏杂讯', '100% 浏览器本地生成，零上传'],
+            ['2. 分享链接 → 浏览器打印 → 另存为 PDF', '电脑及 Android / iOS 浏览器（免装扩展）', '可打完整段长对话，但带网页头尾，长表格偶有跨页截断', '会在 OpenAI 生成只读链接，用完需手动撤销'],
+            ['3. OpenAI 设置 → 数据控制 → 导出数据', '全平台（邮件排队）', '收到全账号历史 ZIP 数据包（JSON/HTML），不是单聊排版 PDF', 'OpenAI 官方发往绑定邮箱'],
+          ],
+        }),
+        section('desktop', '方式一：桌面端一键下载单条 ChatGPT 对话为 PDF（推荐）', [], [
+          '在浏览器打开要保存的 ChatGPT 对话，先向上滚动一次确认较早的历史轮次已加载进页面',
+          '点击页面右侧边缘的 ModelAny 小标签',
+          '点击 PDF——文件直接在浏览器本地排版生成并存入下载文件夹',
+          '若后续还要继续编辑或放进 Obsidian / Notion，可在同一菜单选 Word（.docx）或 Markdown；这套按钮在 Claude、Gemini、DeepSeek、Kimi、豆包上完全通用',
+        ], true),
+        section('print', '方式二：怎么用浏览器把 ChatGPT 对话打印成 PDF（解决只打出一页）', [
+          '在没有安装扩展的电脑上，切勿直接在聊天主界面按 Ctrl+P（Mac 为 ⌘+P），否则局部滚动框会导致长对话被截断。正确步骤是先借用只读分享页展开全文：',
+        ], [
+          '在对话右上角点「分享（Share）」→「创建链接（Create link）」',
+          '在新标签页打开该分享链接（分享页是普通纵向网页，没有滚动锁）',
+          '按 Ctrl+P / ⌘+P 打开打印面板，目标打印机选「另存为 PDF」，取消勾选「页眉和页脚」后保存',
+          '若对话涉及工作或私人内容，保存后回到 ChatGPT「设置 → 数据控制 → 已分享链接」把刚才的链接删掉',
+        ], true),
+        section('android', '方式三：在 Android 安卓手机上把 ChatGPT 对话导出为 PDF', [
+          '桌面扩展无法装进手机浏览器，而 ChatGPT 安卓客户端也没有导出 PDF 按钮。安卓端最稳妥的原生做法是配合 Chrome 的系统打印服务：',
+        ], [
+          '在 ChatGPT 安卓 App（或手机网页版）打开目标对话，点右上角菜单 →「分享链接」并复制链接',
+          '打开手机上的 Chrome 浏览器，粘贴并访问该链接，等待整段对话加载完毕',
+          '点 Chrome 右上角三个点菜单 →「分享…」→ 选择「打印（Print）」',
+          '在顶部打印机下拉框里选择「另存为 PDF（Save as PDF）」，点黄色 PDF 下载图标即可存进手机 Download 文件夹（涉密对话用完记得回原账号撤销分享链接）',
+        ], true),
+      ],
+      related: [
+        link('/zh/export-ai-chat/', '导出 AI 对话全格式指南（PDF / Word / Markdown）'),
+        link('/zh/chatgpt-usage-limit-workaround/', 'ChatGPT 达到次数限制怎么办'),
+        link('/zh/continue-in-another-ai/', '带着上下文换个 AI 继续聊'),
+        link('/zh/ai-memory/', '把对话存入本地可搜索记忆库'),
+        link('/zh/ask-multiple-ai-at-once/', '一次提问同时问多个 AI'),
+      ],
+      faqs: [
+        {
+          q: '为什么在 ChatGPT 网页直接按 Ctrl+P 打印成 PDF 只有一页？',
+          a: '因为 ChatGPT 聊天区放在固定高度的内部滚动容器里，浏览器直接打印时只认当前视口。用 ModelAny 右侧工具条点 PDF，或先生成分享链接再打开打印，就能完整导出多页长对话。',
+        },
+        {
+          q: 'ModelAny 导出 PDF 会把我的对话上传到服务器吗？',
+          a: '不会。PDF 完全在你的本机浏览器内读取当前页面并生成文件，ModelAny 没有接收对话内容的后端服务器。',
+        },
+        {
+          q: '安卓手机怎么把 ChatGPT 聊天记录转成 PDF？',
+          a: '先在 ChatGPT 里复制该对话的分享链接，用安卓 Chrome 打开后依次点「右上角菜单 → 分享 → 打印 → 另存为 PDF」即可免费存到手机本地；用完后建议在设置里删除分享链接。',
+        },
+        {
+          q: 'DeepSeek、Kimi、Claude 的对话也能这样导出 PDF 吗？',
+          a: '可以。ModelAny 在 11 个支持的 AI 官网右侧提供完全一致的导出标签，操作步骤相同。',
+        },
+      ],
+      ctaHeading: '在对话页右侧一键生成干净 PDF',
+      ctaBody: '在 Chrome 或 Edge 免费安装 ModelAny，打开 ChatGPT、DeepSeek、Kimi 等任意对话即可本地导出 PDF / Word / Markdown。',
     },
   },
 
@@ -588,58 +662,128 @@ const COPY = {
   'ask-multiple-ai-at-once': {
     en: {
       eyebrow: 'Multi-AI workflow',
-      leadHeading: 'One question box, every AI you use',
+      leadHeading: 'Ask multiple AI at once: one prompt box, 11 official models',
       lead: [
-        'Asking multiple AI at once means typing your question a single time and sending it to several AI websites simultaneously, instead of opening eleven tabs and re-typing (or re-pasting) the same prompt until you lose track of which model said what.',
-        'ModelAny is a free Chrome and Edge extension that does exactly this: type once, tick the models—ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM, Tencent Yuanbao, Wenxiaoyan—and send. ModelAny opens each official site, fills in your question and can submit it, then lines the answers up for side-by-side reading.',
+        'To ask multiple AI at once means typing your prompt a single time and sending that exact text simultaneously to ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM, Tencent Yuanbao and Wenxiaoyan—instead of juggling eleven browser tabs, re-pasting edits, and losing track of which model caught a mistake.',
+        'ModelAny is a free, local-first Chrome and Edge extension built for this exact workflow: open the popup with Ctrl+Shift+Y (⌘+Shift+Y on Mac), type once, tick the models you want, and send. Every official site answers under the free or paid account you already use—no API key, no credit pack, and no middleman server.',
       ],
       sections: [
-        section('wordings', '“Ask many AI”, “ask any model”, “ask several AIs at once”', [
-          'People describe this workflow with several phrasings: “ask many AI”, “ask any model”, “ask multiple AI at once”, “ask several AIs the same question”. They all mean one thing—write the prompt once and send it to more than one model, then read the replies together.',
-          'The phrasings are not interchangeable in a chat app, because a single chat only has one model behind it. They describe a workflow across sites. ModelAny provides that workflow in the browser: one box, the official sites you already use, answers side by side.',
-        ]),
-        section('steps', 'How to ask several AIs one question', [], [
-          'Install ModelAny from the Chrome Web Store or Edge Add-ons and pin the icon',
-          'Click the icon (or press Ctrl+Shift+Y) and type your question once',
-          'Select the models to receive it—use the same prompt everywhere or the comparison is worthless',
-          'Send, then read the answers side by side in the comparison view',
+        section('routes', 'Three ways people ask multiple AIs at once—and the trade-offs', [
+          'Not every multi-chat tool works the same way under the hood. Check where your prompt goes and whose quota pays for it before picking a daily setup:',
+        ], null, false, {
+          caption: 'Comparing the three ways to ask multiple AI models one question',
+          head: ['Approach', 'Cost & accounts', 'Model versions', 'Data path'],
+          rows: [
+            ['Browser extension on official web apps (ModelAny)', 'Free extension; uses your existing free or Plus/Pro logins', 'Exact live web UI models (including Projects/web search)', 'Direct from your browser to each AI site you select'],
+            ['API aggregator / credit-pack sidebar', 'Monthly subscription or per-token credits', 'API endpoints only (often lags web-app features)', 'Routed through the aggregator’s backend server'],
+            ['Manual copy-paste across tabs', 'Free, zero install', 'Live web UI models', 'Direct, but slow and prone to prompt wording drift'],
+          ],
+        }),
+        section('steps', 'How to ask several AIs one question in 30 seconds', [], [
+          'Install ModelAny from the Chrome Web Store or Microsoft Edge Add-ons and pin the toolbar icon',
+          'Sign in once to whichever official AI websites you plan to query (free accounts work; paid accounts keep their higher caps)',
+          'Click ModelAny (or press Ctrl+Shift+Y), write your prompt once—optionally attaching a YouTube/Bilibili transcript, web article or local PDF—and tick 2 to 11 models',
+          'Send and open the side-by-side comparison view to spot consensus, contradictions and hallucinations immediately',
         ], true),
-        section('why', 'Why the same prompt matters', [
-          'A comparison is only fair when every model gets identical input: same question, same constraints, same attached context. Retyping a prompt by hand across tabs is how wording drift creeps in—and wording drift changes answers. One box that sends the exact same text everywhere removes that variable.',
+        section('when', 'High-value tasks where asking multiple AIs pays off immediately', [], [
+          'Debugging & code review: send one stack trace or PR diff to Claude, ChatGPT and DeepSeek at once—merge the minimal patch that compiles instead of debugging one model’s blind spot',
+          'Fact-checking & research: when three independent models disagree on a citation, date or formula, you catch the hallucination before it enters your doc',
+          'Bilingual & high-stakes writing: compare tone and edit cost across Claude, ChatGPT, Kimi and Qwen on the exact same brief',
+          'Surviving rate limits: if one tab hits a cap mid-project, keep going with Continue in another AI without re-explaining context',
         ]),
-        section('accounts', 'Your accounts, your terms', [
-          'ModelAny does not resell access or proxy your prompts: it uses the sessions of the AI websites you are already signed into, free or paid. There is no API key and no ModelAny subscription. Each site still applies its own rate limits and terms, and every send is an action you initiated.',
-        ]),
-        section('after', 'After the answers arrive', [
-          'Compare them side by side, save the thread to the local memory library, export it to PDF, Word or Markdown, or carry the conversation into another model with its context when you hit a limit.',
+        section('wordings', '“Ask multiple AI at once”, “ask many AI”, “query several LLMs simultaneously”', [
+          'Whether you call it asking multiple AI at once, asking many AI, or sending one prompt to multiple chatbots, fairness depends on one rule: zero wording drift between tabs. Sending identical input from one composer is what turns casual tab-hopping into a repeatable check.',
         ]),
       ],
       related: [
-        link('/ai-chat-comparison/', 'AI chat comparison: what the data says'),
-        link('/compare-ai-models/', 'Compare AI models with the same prompt'),
-        link('/side-by-side-ai-comparison/', 'The side-by-side comparison method'),
+        link('/ai-chat-comparison/', 'AI chat & model comparison: 11-model benchmark hub'),
+        link('/side-by-side-ai-comparison/', 'Side-by-side AI comparison scoring rubric'),
+        link('/chatgpt-vs-claude-vs-gemini-same-prompt/', 'ChatGPT vs Claude vs Gemini on the same prompt'),
+        link('/chatgpt-usage-limit-workaround/', 'How to bypass the ChatGPT message limit'),
+        link('/continue-chat-in-another-ai/', 'Continue my conversation with AI'),
         link('/how-to-use/', 'How to use ModelAny'),
       ],
       faqs: [
         {
-          q: 'Is there a free tool to ask multiple AI at once?',
-          a: 'ModelAny is free—no subscription, no credits. It sends your prompt to the official AI websites under the accounts you already have, so free tiers work and paid plans keep their normal quotas.',
+          q: 'How can I ask multiple AI at once for free?',
+          a: 'Install ModelAny free on Chrome or Edge, stay signed in to the official AI sites you already use (free tiers on ChatGPT, Claude, Gemini, DeepSeek, Kimi, etc. all work), type your question once in the popup, select your models, and click send.',
         },
         {
-          q: 'Do I need an account on every AI site first?',
-          a: 'You need to be signed in to whichever sites you select, on the free or paid tier. ModelAny uses those existing sessions; it does not create accounts or ask for API keys.',
+          q: 'Do I need API keys or a paid subscription to ask multiple AIs simultaneously?',
+          a: 'No. ModelAny drives the official web interfaces you are already logged into. There are no API keys, credit packs or ModelAny subscriptions.',
         },
         {
-          q: 'Which AI websites can receive my question?',
-          a: 'Eleven official sites: ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM (ChatGLM), Tencent Yuanbao and Wenxiaoyan (ERNIE).',
+          q: 'Which 11 AI models can I ask at the same time?',
+          a: 'ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen (Tongyi Qianwen), Doubao, GLM (ChatGLM), Tencent Yuanbao and Wenxiaoyan (ERNIE).',
         },
         {
-          q: 'Will sending one question to many AIs get my account banned?',
-          a: 'ModelAny only performs the steps you would do yourself—open the site, fill the prompt, press send, once per site per question. It does not bulk-spam requests or bypass limits. Each site’s own terms still apply.',
+          q: 'Will asking multiple AI websites one question risk my accounts?',
+          a: 'ModelAny only automates your own manual action—open tab, fill prompt, submit—once per selected site when you click send. It never sends bulk background traffic or bypasses security checks.',
         },
       ],
-      ctaHeading: 'Ask 11 AIs the same question in one send',
-      ctaBody: 'Install ModelAny free on Chrome or Edge and stop re-typing the same prompt across tabs.',
+      ctaHeading: 'Ask up to 11 AIs the same question in one send',
+      ctaBody: 'Install ModelAny free on Chrome or Edge and read answers from ChatGPT, Claude, Gemini, DeepSeek and more side by side.',
+    },
+    zh: {
+      eyebrow: '一问多答工作流',
+      leadHeading: '同时问多个 AI：输入一次问题，11 个官方大模型并排作答',
+      lead: [
+        '「同时问多个 AI」解决的是每天最耗精力的重复劳动：同一个报错、同一段文案或同一个方案，不再需要手动打开五六个标签页逐一粘贴、来回切换对比，最后还记不清哪句结论是谁说的。',
+        'ModelAny 是免费的 Chrome 与 Edge 浏览器扩展：按 Ctrl+Shift+Y（Mac 为 ⌘+Shift+Y）唤出输入框，写一次问题，勾选 DeepSeek、Kimi、豆包、通义千问、智谱 GLM、ChatGPT、Claude、Gemini 等模型并发送。所有回答直接在你已登录的官方网站生成，并汇总到一屏并排阅读——无需 API Key、不卖积分、也没有中间服务器。',
+      ],
+      sections: [
+        section('routes', '三种「同时问多个大模型」方案对比', [
+          '市面上的多模型工具底层路径完全不同，选型前先看清费用结构与数据去向：',
+        ], null, false, {
+          caption: '三种一问多答方式的核心差异',
+          head: ['方式', '费用与账号', '可用模型能力', '隐私与数据路径'],
+          rows: [
+            ['浏览器扩展直连官网（ModelAny）', '扩展完全免费；复用你现有的各官网免费或会员账号', '11 个官网最新线上网页版（保留联网/长文档特性）', '浏览器直发所选官网，零中间服务器'],
+            ['积分制聚合站 / API 客户端', '按月订阅、买积分包或自备多家 API Key', '仅限接口开放版本，常缺少网页版专属能力', '提示词经第三方聚合服务器转发（或自行管 Key）'],
+            ['手动开多个标签页复制粘贴', '免费、免安装', '官网网页版', '直连官网，但操作繁琐且易因顺手改字导致测试失真'],
+          ],
+        }),
+        section('steps', '30 秒上手：一次提问发给多个 AI', [], [
+          '从 Chrome 网上应用店或 Microsoft Edge 加载项免费安装 ModelAny，并将图标固定在工具栏',
+          '在普通标签页登录你常用的 AI 官网（国内如 DeepSeek、Kimi、豆包、通义、GLM；国际如 ChatGPT、Claude、Gemini）',
+          '点击图标或按 Ctrl+Shift+Y，输入一次问题（也可一键附上 B 站/YouTube 字幕、网页正文或本地 PDF），勾选 2–11 个模型后点发送',
+          '打开并排对比视图，一眼看清多家模型的共识、分歧与潜在编造，好结果可一键导出 Markdown / PDF 或存入本地记忆库',
+        ], true),
+        section('scenarios', '最值得「同时问多个 AI」的四类高频任务', [], [
+          '代码排错与方案选型：把报错贴给 DeepSeek、Claude 与 ChatGPT 同时诊断，直接挑改动最小且能跑通的补丁',
+          '事实交叉核验：遇到政策细节、历史数据或陌生领域概念，三家模型放在一起看，谁在「一本正经编造」立刻现形',
+          '中英双语写作与润色：同一份需求同时交给国产模型（Kimi / 豆包 / 通义）与国际模型（Claude / ChatGPT），取中文最自然、逻辑最严密的一版',
+          '防限额中断：单个平台遇到对话次数上限时，直接在页内点「换个模型继续」无缝接力',
+        ]),
+      ],
+      related: [
+        link('/zh/compare/', '全部中文大模型公开评测对比'),
+        link('/zh/compare-ai-models/', '对比大模型：11 模型同题实测工作表'),
+        link('/zh/chatgpt-usage-limit-workaround/', 'ChatGPT 达到次数限制怎么办'),
+        link('/zh/continue-in-another-ai/', '带着上下文换个 AI 继续聊'),
+        link('/zh/free-ai-no-login/', '免登录免费 AI 网站实测'),
+        link('/zh/how-to-use/', 'ModelAny 安装与使用教程'),
+      ],
+      faqs: [
+        {
+          q: '同时问多个 AI 需要收费或买积分吗？',
+          a: '不需要。ModelAny 完全免费、无内购、不卖积分，直接使用你在各 AI 官方网站已有的免费或会员额度。',
+        },
+        {
+          q: '目前支持同时向哪些大模型提问？',
+          a: '支持 11 个官方网站：DeepSeek、Kimi、豆包、通义千问、智谱 GLM、腾讯元宝、文小言，以及 ChatGPT、Claude、Gemini、Grok。',
+        },
+        {
+          q: '需要自己申请 API Key 吗？',
+          a: '不需要。你在浏览器里照常登录哪几个 AI 网页版，就能勾选哪几个模型直接发送。',
+        },
+        {
+          q: '同时发给多个网站会导致账号风控吗？',
+          a: 'ModelAny 只在你主动点击发送时，替你执行「打开网页、填入问题、点击发送」这三步，每次每个站点仅发送你当前这一条提问，不做后台批量请求，也不绕过验证码或限额。',
+        },
+      ],
+      ctaHeading: '告别在五六个标签页之间来回粘贴',
+      ctaBody: '在 Chrome 或 Edge 免费安装 ModelAny，一次输入，让 ChatGPT、DeepSeek、Kimi、豆包同时为你作答。',
     },
   },
 
@@ -699,7 +843,8 @@ const COPY = {
         link('/how-to-use/', 'How to use ModelAny'),
         link('/export-chatgpt-conversation/', 'Export AI chats'),
         link('/ai-chat-memory/', 'Save summaries to local memory'),
-        link('/compare-ai-models/', 'Compare models on the same brief'),
+        link('/ai-chat-comparison/', 'Compare AI models on the same brief'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
       ],
       faqs: [
         {
@@ -772,125 +917,125 @@ const COPY = {
 
   'continue-chat-in-another-ai': {
     en: {
-      eyebrow: 'Continue elsewhere',
-      leadHeading: 'Move context to another model without retyping',
+      eyebrow: 'Cross-AI continuation',
+      leadHeading: 'Continue my conversation with AI—without starting over from scratch',
       lead: [
-        'When you hit a message cap, want a second opinion, or need a model that is stronger on a sub-task, use Continue in another AI on the current chat page. ModelAny packs recent turns from that conversation and opens another supported site with the context ready to continue.',
-        'Long threads keep the most recent turns so the package still fits typical web-app limits. You stay on official sites with your own accounts—ModelAny is only the bridge.',
+        'When you think “I just want to continue my conversation with AI” after hitting a rate cap, opening a read-only shared link, or needing a sharper model mid-task, re-explaining twenty turns of background in a blank chat wastes time and drops subtle constraints. On any supported chat page, ModelAny’s Continue in another AI packs the visible turns into a structured context block and opens Claude, ChatGPT, Gemini, DeepSeek, Kimi or another official AI ready for your next message.',
+        'Long threads automatically keep the most recent turns so the hand-off fits standard web-app input limits. Everything runs locally in your browser under the accounts you already use—no API key and no ModelAny server in between.',
       ],
       sections: [
-        section('steps', 'How to continue elsewhere', [], [
-          'Stay on the AI chat page that already has the discussion',
-          'Open the ModelAny edge tab or popup → Continue in another AI',
-          'Pick the target model (for example Claude, Gemini, DeepSeek or Kimi)',
-          'Review the prepared context in the new tab, then keep chatting there',
+        section('scenarios', 'Which “continue conversation” problem are you solving?', [
+          'Searchers land here from four distinct situations—moving across providers, picking up a shared link, switching accounts, or resuming a saved thread. Here is the fastest working route for each:',
+        ], null, false, {
+          caption: 'Four ways to continue an AI conversation without losing context',
+          head: ['Situation', 'Why native UI blocks you', 'Working 1-step route'],
+          rows: [
+            ['Hit a ChatGPT or Claude message limit mid-task', 'Account/model window is locked until reset', 'Click ModelAny → Continue in another AI → pick Claude, ChatGPT, Gemini or DeepSeek'],
+            ['Continue a shared Claude chat (or shared ChatGPT link)', 'Public share pages are read-only snapshots with no input box in your account', 'Open the shared URL so turns render → Continue in another AI → pick Claude (or any AI) to fork into your own account'],
+            ['Continue Claude chat in another account', 'Anthropic threads do not transfer directly between work and personal logins', 'Export or save to local memory in Account A, switch profile/account, and inject the saved thread into Account B'],
+            ['Resume an old conversation weeks later', 'Thread is buried in sidebar history or deleted', 'Save important threads to ModelAny’s searchable local memory and bring them into any model on demand'],
+          ],
+        }),
+        section('steps', 'How to continue your conversation in another AI (step by step)', [], [
+          'Stay on the open AI conversation (or shared chat page) so the messages you need are rendered on screen',
+          'Click the slim ModelAny tab on the right edge (or open the toolbar popup) and select Continue in another AI',
+          'Choose the destination model—Claude, ChatGPT, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao or GLM',
+          'Skim the pre-filled context block in the new tab, pin any early non-negotiable rule (output format, tech stack, word count) at the top of your prompt, and send “Continue from here:” with your next instruction',
         ], true),
-        section('chatgpt-to-claude', 'Moving a ChatGPT conversation into Claude', [
-          'The most common route: a long ChatGPT thread hits its message cap mid-task. Open Continue in another AI on that chat page and pick Claude. ModelAny packs the recent turns of the ChatGPT conversation into a context block and opens claude.ai with it filled in, so your first Claude message is “continue from here”, not a re-explanation.',
-          'Skim the prepared block once before sending: long threads keep the most recent turns, so earlier constraints worth restating (goals, format, deadlines) are better pinned at the top of your next message.',
+        section('shared-claude', 'How to continue a shared Claude chat (or shared ChatGPT link)', [
+          'If a teammate sends you a link and you search how to continue a shared Claude chat, you run into the same wall on both Claude and ChatGPT: shared links render a read-only transcript, and modern share pages often omit a native “fork into my chat” button depending on workspace settings.',
+          'To continue that shared Claude chat under your own login, open the shared URL in Chrome or Edge so all turns are visible on the page, click ModelAny → Continue in another AI, and select Claude (to stay on Claude) or ChatGPT / DeepSeek (to get a second opinion). ModelAny extracts the visible speaker turns locally and pre-fills them into a fresh chat in your own account.',
         ]),
-        section('shared-chat', 'How to continue a shared chat in Claude', [
-          'If someone sent you a shared chat link and you want to keep going with it, there are two different situations. A public share link is read-only: it renders the conversation but gives you no thread to type into. To continue it in Claude, open the shared chat in a tab so its turns are on the page, then use Continue in another AI and pick Claude—ModelAny reads the visible turns into a context block and opens claude.ai with it filled in, ready for “continue from here”.',
-          'If you own the original conversation, open it directly in ChatGPT instead of the share link; the continue tools work on the live thread, where every turn is available.',
+        section('another-account', 'How to continue a Claude chat in another account', [
+          'Need to continue a Claude chat in another account—for example when your personal Pro window hits its 5-hour cap, or when moving a prototype from a personal account into a team Chrome profile? Because logins are session-bound within one browser profile, use one of two clean hand-offs:',
+        ], [
+          'Same browser profile, different AI provider: click Continue in another AI and send the Claude thread straight to ChatGPT, Gemini or DeepSeek in one click—zero account switching needed',
+          'Different Claude account (Profile A → Profile B): click the ModelAny right-edge tab → Copy as Markdown (or export .md), switch to the Chrome/Edge profile signed into your second Claude account, paste the structured transcript, and add your next prompt at the bottom',
         ]),
-        section('when', 'When it helps', [], [
-          'Daily or hourly caps on one provider',
-          'Cross-checking a plan, code review or translation with a second model',
-          'Moving a Chinese-heavy thread to Kimi / DeepSeek, or an English coding thread to Claude',
-        ]),
-        section('limits', 'What does not transfer', [
-          'Provider-specific artifacts (custom GPTs, Projects files, voice mode state) are not migrated. Only conversation text ModelAny can read from the page is carried. Always skim the prepared context before you send the next message.',
+        section('limits', 'What transfers—and what stays behind', [
+          'Speaker labels and visible text turns (including code blocks and lists) transfer cleanly. Provider-specific state—Claude Artifacts versions, Projects knowledge files, custom GPT instructions, or hidden system prompts—cannot be read from the DOM. Re-attach any critical reference file once in the new tab.',
         ]),
       ],
       related: [
-        link('/how-to-use/', 'How to use ModelAny'),
-        link('/export-chatgpt-conversation/', 'Export the original chat first'),
-        link('/ai-chat-memory/', 'Save threads to local memory'),
-        link('/compare-ai-models/', 'Compare fresh answers with one prompt'),
-        link('/chatgpt-usage-limit-workaround/', 'Hit a usage limit? The four options'),
+        link('/chatgpt-usage-limit-workaround/', 'How to bypass the ChatGPT message limit (3 safe ways)'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
+        link('/compare/chatgpt-vs-claude/', 'ChatGPT vs Claude: shared public benchmarks'),
+        link('/compare/deepseek-vs-claude/', 'DeepSeek vs Claude: shared public benchmarks'),
+        link('/ai-chat-memory/', 'Save threads to a searchable local memory library'),
+        link('/copy-chatgpt-conversation/', 'Copy a conversation as clean Markdown'),
       ],
       faqs: [
         {
-          q: 'Will the other AI see my full ChatGPT history?',
-          a: 'No. Only the context package prepared from the current page (with recent-turn trimming on long chats) is sent to the site you open next.',
+          q: 'How can I continue my conversation with AI when one model hits its limit?',
+          a: 'Open the ModelAny tab on the right edge of the locked chat page, click Continue in another AI, and choose another official site you are signed into—such as Claude, Gemini, DeepSeek or ChatGPT. Recent turns are carried over automatically so you do not start from zero.',
         },
         {
-          q: 'Do I need to be signed in on the destination site?',
-          a: 'Yes. Sign in to the target AI website beforehand, the same as when asking multiple models from the popup.',
+          q: 'How do I continue a shared Claude chat in my own account?',
+          a: 'Open the shared Claude link in Chrome or Edge so the full transcript renders on the page, then click ModelAny → Continue in another AI and choose Claude (or another model). ModelAny reads the visible turns into a context block and opens claude.ai under your own account ready for your next question.',
         },
         {
-          q: 'Can I go from Claude back to ChatGPT?',
-          a: 'Yes. Continue in another AI works across supported sites in either direction, subject to each site’s login and limits.',
+          q: 'Can I continue a Claude chat in another Claude account?',
+          a: 'Yes. If the second Claude account lives in another browser profile, click the ModelAny right-edge tab → Copy as Markdown on the original chat, paste that clean transcript into a new chat in the second profile, and continue. If you just need uninterrupted work during a Claude cap, Continue in another AI moves the thread to ChatGPT, Gemini or DeepSeek in the same profile in one click.',
         },
         {
-          q: 'How do I continue a shared ChatGPT chat in Claude?',
-          a: 'Open the shared chat so its turns are visible on the page, then use ModelAny → Continue in another AI and choose Claude. The shared view is read-only, so ModelAny carries the visible turns into the context block it fills in at claude.ai; you continue the work there under your own Claude account.',
+          q: 'Will the destination AI see my entire account history?',
+          a: 'No. Only the visible turns from the single conversation page you clicked on (trimmed to recent turns on very long threads) are placed in the new composer—and nothing is sent until you review and submit.',
         },
         {
-          q: 'Where is the “continue from here” option in Claude?',
-          a: 'There is no button with that name inside Claude—you simply send the next message. ModelAny prepares the context so your first Claude message can be a short “continue from here” instruction with the prior turns already in place.',
+          q: 'Does continuing a chat work in both directions—ChatGPT to Claude and Claude to ChatGPT?',
+          a: 'Yes. Continue in another AI works in any direction across all 11 supported AI websites, including ChatGPT, Claude, Gemini, DeepSeek, Grok and Kimi.',
         },
       ],
-      ctaHeading: 'Switch models without restarting the brief',
-      ctaBody: 'Install ModelAny and use Continue in another AI on any supported AI chat page.',
+      ctaHeading: 'Continue your AI conversation without starting over',
+      ctaBody: 'Install ModelAny free on Chrome or Edge and hand off live or shared threads across Claude, ChatGPT, Gemini and DeepSeek in one click.',
     },
     zh: {
-      eyebrow: '换模型继续',
-      leadHeading: '带着上下文换到另一个 AI，无需重讲',
+      eyebrow: '跨模型续聊',
+      leadHeading: '带着上下文继续你的 AI 对话，无需从头重讲背景',
       lead: [
-        '遇到次数上限、想听第二个模型的意见，或某一子任务更适合别的模型时，在当前 AI 页面使用「换个模型继续」。ModelAny 会整理该页近期对话，并打开另一个支持的官网，便于接着聊。',
-        '对话过长时会优先保留最近若干轮，以适应常见网页版长度限制。你始终在各官方网站、用自己的账号操作；ModelAny 只做桥接。',
+        '不管是聊到一半触发消息上限、收到别人发来的只读分享链接，还是想在 Claude、ChatGPT、DeepSeek 之间换个模型听第二意见，最痛苦的都是把前二十轮背景和约束重新敲一遍。在当前对话页点开 ModelAny 的「换个模型继续」，扩展会把近期对话整理成结构化上下文块，直接填入目标官网的新对话里。',
+        '超长对话会自动保留最近若干轮以适配网页版输入框长度。全程在你本机浏览器和自有官方账号下完成——无需 API Key，也没有中间服务器。',
       ],
       sections: [
-        section('steps', '操作步骤', [], [
-          '停留在已有讨论的 AI 对话页',
-          '打开右侧 ModelAny 小标签或弹出窗 →「换个模型继续」',
-          '选择目标模型（如 DeepSeek、Kimi、Claude、Gemini）',
-          '在新标签页检查整理好的上下文，然后继续提问',
+        section('steps', '四步把当前对话无缝接到另一个 AI', [], [
+          '停留在已有讨论的 AI 对话页（或已展开轮次的分享页）',
+          '打开右侧 ModelAny 小标签或工具栏弹窗 → 点击「换个模型继续」',
+          '选择接力的目标模型（如 Claude、DeepSeek、Kimi、Gemini、豆包或 ChatGPT）',
+          '在新标签页扫一眼自动填好的上下文块，把最关键的硬约束（格式、字数、技术栈）补在最后一句指令里直接发送',
         ], true),
-        section('carry', '把一段对话真正接过去', [
-          '最常见的场景：一段较长的 ChatGPT 对话在任务中途到达次数上限。在该对话页打开「换个模型继续」并选择目标模型，ModelAny 会把该对话的近期轮次整理成上下文块，并在目标官网填好——你的第一条消息就是「从这里继续」，而不是重新解释一遍背景。',
-          '发送前先快速浏览整理好的上下文：长对话只保留最近若干轮，此前定下的目标、格式与截止时间等约束，建议在新消息开头再点明一次，避免接续时丢失前提。',
+        section('shared-chat', '收到 Claude 或 ChatGPT 分享链接，怎么在自己账号里接着聊', [
+          '公开分享链接默认是只读快照：你能看完整段问答，但页面上没有属于你账号的输入框。想接着往下问，只需在 Chrome / Edge 打开该分享页让全部轮次渲染出来，点击右侧 ModelAny 小标签 →「换个模型继续」，选 Claude（留在同模型继续深挖）或选 DeepSeek / Kimi / ChatGPT（交叉验证），即可把可见轮次一键搬进你自己的账号。',
         ]),
-        section('shared-chat', '别人分享的对话链接，怎么在 Claude 里接着聊', [
-          '收到一个分享链接、想继续往下问时，先分清两种情况。公开分享链接是只读的：能看完整段对话，但页面上没有可直接输入的对话线程。想在 Claude 里继续，就把分享页打开并让轮次显示出来，再用「换个模型继续」选择 Claude——ModelAny 会把页面上可见的轮次整理成上下文块并填入 claude.ai，你的第一句就可以是「接着上面的继续」。',
-          '如果这段对话本来就是你自己的，请直接打开 ChatGPT 里的原对话页，而不是分享链接；原对话页有完整轮次，接续与导出工具都在那里生效。',
+        section('another-account', 'Claude 换账号继续聊（工作号 / 个人号切换）怎么做', [
+          '如果 Claude 某个账号到了 5 小时窗口上限，或者需要把个人号里的草稿挪到团队号浏览器配置里继续：同一浏览器下可直接点「换个模型继续」切去 ChatGPT、Gemini 或 DeepSeek 零等待接力；若必须换到另一个 Claude 账号，在原对话页点右侧 ModelAny →「复制为 Markdown」，切到登录了第二个账号的浏览器窗口粘贴即可保留完整角色与代码块结构。',
         ]),
-        section('when', '适合这些情况', [], [
-          '某一平台达到日/时限额',
-          '方案、代码审查或翻译需要第二个模型交叉核对',
-          '中文长文更想交给 Kimi / DeepSeek，英文编程更想交给 Claude 等',
-        ]),
-        section('limits', '不会迁移的内容', [
-          '各平台专有能力（如自定义 GPT、项目文件、语音状态）不会一并迁移。仅携带 ModelAny 能从当前页面读取的对话文本。发送下一条消息前，请先快速核对整理结果。',
+        section('limits', '哪些会带过去，哪些不会', [
+          '页面上可见的提问与回答顺序、列表和代码块都会保留；平台私有的项目知识库文件、Claude Artifacts 历史版本或自定义 GPT 隐藏指令无法从网页直接读取，换页后如有核心参考附件请重新挂一次。',
         ]),
       ],
       related: [
+        link('/zh/chatgpt-usage-limit-workaround/', 'ChatGPT 达到次数限制怎么办（3 条可行路径）'),
+        link('/zh/ask-multiple-ai-at-once/', '一次提问同时问多个 AI'),
+        link('/zh/export-ai-chat/', '先导出原对话为 Markdown / PDF'),
+        link('/zh/ai-memory/', '存入本地可检索记忆库'),
         link('/zh/how-to-use/', 'ModelAny 使用教程'),
-        link('/zh/export-ai-chat/', '先导出原对话'),
-        link('/zh/ai-memory/', '存入本地记忆库'),
-        link('/zh/compare-ai-models/', '用同一提示词重新对比'),
       ],
       faqs: [
         {
-          q: '另一个 AI 会看到我的全部 ChatGPT 历史吗？',
-          a: '不会。只会带上从当前页面整理出的上下文（长对话会裁剪为最近若干轮），并发往你接下来打开的那个官网。',
+          q: '换到另一个 AI 时，对方能看到我原账号里的其他聊天记录吗？',
+          a: '完全看不到。扩展只提取你当前打开的这一页对话的近期轮次填入输入框，且在你手动点发送前不会发出任何内容。',
         },
         {
-          q: '目标网站需要先登录吗？',
-          a: '需要。请事先登录目标 AI 官网，与从弹出窗同时问多个模型时的要求相同。',
+          q: '别人发给我的 Claude / ChatGPT 分享链接可以直接接着聊吗？',
+          a: '可以。在浏览器打开分享链接等对话显示完整后，用 ModelAny「换个模型继续」选目标官网，就能在你自己的账号里接着这轮上下文往下问。',
         },
         {
-          q: '可以从 Claude 再转回 ChatGPT 吗？',
-          a: '可以。在支持的站点之间可双向继续，仍受各网站登录状态与额度限制。',
-        },
-        {
-          q: '别人分享的对话链接，能接着在 Claude 里继续吗？',
-          a: '可以，但分享页是只读的。请在分享页打开并让对话轮次显示出来后，用 ModelAny →「换个模型继续」选择 Claude；携带的是页面上可见的轮次，接续后的对话发生在你自己的 Claude 账号里。',
+          q: '支持从 Claude 转去 DeepSeek，或者从 DeepSeek 转回 ChatGPT 吗？',
+          a: '支持。11 个支持的 AI 官方网站之间可以任意双向接力，仅受你在目标站点的登录状态和该站点自身额度约束。',
         },
       ],
-      ctaHeading: '换模型，不换话题',
-      ctaBody: '安装 ModelAny，在支持的 AI 对话页使用「换个模型继续」。',
+      ctaHeading: '换模型，不丢上下文',
+      ctaBody: '在 Chrome 或 Edge 免费安装 ModelAny，在任意支持的对话页一键带着上下文换 AI 继续聊。',
     },
   },
 
@@ -1044,13 +1189,13 @@ const COPY = {
         }),
       ],
       related: [
-        link('/ai-chat-comparison/', 'AI chat comparison: what the data says'),
+        link('/ai-chat-comparison/', 'AI chat & model comparison hub'),
         link('/side-by-side-ai-comparison/', 'Side-by-side comparison pattern'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
         link('/ai-browser-extension/', 'Browser extension overview'),
         link('/how-to-use/', 'Install and first send'),
-        link('/compare/', 'Public model comparisons'),
         link('/benchmarks/', 'Benchmark snapshots'),
-        link('/chatgpt-usage-limit-workaround/', 'When one model hits its usage limit'),
+        link('/chatgpt-usage-limit-workaround/', 'How to bypass the ChatGPT message limit'),
       ],
       faqs: [
         {
@@ -1170,8 +1315,9 @@ const COPY = {
       ],
       related: [
         link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
+        link('/ai-chat-comparison/', 'AI chat & model comparison hub'),
+        link('/chatgpt-usage-limit-workaround/', 'Bypass ChatGPT message limit'),
         link('/how-to-use/', 'Step-by-step setup'),
-        link('/compare-ai-models/', 'Same-prompt comparison'),
         link('/export-chatgpt-conversation/', 'Export ChatGPT and other chats'),
         link('/privacy.html', 'Privacy policy'),
       ],
@@ -1279,9 +1425,9 @@ const COPY = {
         ]),
       ],
       related: [
-        link('/ai-chat-comparison/', 'AI chat comparison: what the data says'),
+        link('/ai-chat-comparison/', 'AI chat & model comparison hub'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
         link('/chatgpt-vs-claude-vs-gemini-same-prompt/', 'ChatGPT vs Claude vs Gemini on the same prompt'),
-        link('/compare-ai-models/', 'Send one prompt to several models'),
         link('/how-to-use/', 'How to use ModelAny'),
         link('/compare/chatgpt-vs-gemini/', 'ChatGPT vs Gemini benchmarks'),
       ],
@@ -1381,10 +1527,11 @@ const COPY = {
       ],
       related: [
         link('/side-by-side-ai-comparison/', 'How to compare answers side by side'),
+        link('/ai-chat-comparison/', 'AI chat & model comparison hub'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once'),
         link('/compare/chatgpt-vs-claude/', 'ChatGPT vs Claude benchmarks'),
         link('/compare/chatgpt-vs-gemini/', 'ChatGPT vs Gemini benchmarks'),
         link('/compare/claude-vs-gemini/', 'Claude vs Gemini benchmarks'),
-        link('/compare-ai-models/', 'Same-prompt comparison workflow'),
       ],
       faqs: [
         {
@@ -1453,100 +1600,131 @@ const COPY = {
 
   'chatgpt-usage-limit-workaround': {
     en: {
-      eyebrow: 'Usage limits',
-      leadHeading: 'ChatGPT says you hit the limit—what actually works',
+      eyebrow: 'ChatGPT limit bypass guide',
+      leadHeading: 'How to bypass the ChatGPT message limit: 3 ways that actually work',
       lead: [
-        'When ChatGPT shows the usage-limit message, the cap applies to that account, on that plan, for that window. There is no safe trick that removes the cap itself; what you can do is choose how to spend the remaining quota and how to keep the task moving elsewhere until the reset.',
-        'One of those options is built into ModelAny: carry the current conversation into Claude, Gemini, DeepSeek or another supported AI with its context, so you keep working instead of re-explaining the task from scratch.',
+        'If you are searching for how to bypass ChatGPT message limit, looking for a working ChatGPT limit bypass, or trying to bypass ChatGPT limit mid-project without losing twenty turns of work, start with one honest fact: OpenAI enforces message caps on their servers per account, model and rolling window, so no script, cookie wipe or VPN trick raises that server counter.',
+        'What actually works as a practical ChatGPT limit bypass is routing around the locked model window immediately. Below are the three executable paths—waiting out the rolling reset, switching models inside ChatGPT, and asking multiple AIs in parallel (or handing the live thread off to Claude, Gemini or DeepSeek via ModelAny)—with an explicit statement of what each route can and cannot do.',
       ],
       sections: [
-        section('options', 'Four legitimate ways to keep working', [], [
-          'Wait for the reset: limits refresh on a rolling window. Note the time the message appeared; the same task usually runs again without burning anything extra',
-          'Switch models inside ChatGPT: the fastest models generally have the most headroom—move the remaining subtasks (drafting, reformatting) to the lighter model and save the heavy model for the steps that need it',
-          'Continue in another AI: on the chat page, use ModelAny → Continue in another AI to move the recent conversation into Claude, Gemini, DeepSeek or Kimi with context included, then keep going there',
-          'Upgrade only if the pattern repeats: if you hit the cap several days in a row at the same hour, the honest fix is a higher plan on that provider—not a rotation of evasions',
-        ], true),
-        section('context', 'Moving the chat without losing it', [
-          'Continue in another AI packs the conversation turns visible on the page into a context block and opens the destination site with it filled in. Long threads keep the most recent turns. Restate any early constraint that still matters (goal, format, deadline) at the top of your next message.',
+        section('three-ways', 'At a glance: the 3 working ways to bypass a ChatGPT limit', [
+          'Compare the three safe routes before spending more quota or starting your conversation over from scratch:',
+        ], null, false, {
+          caption: 'Three executable routes when you hit a ChatGPT message or usage limit',
+          head: ['Route', 'Time to resume', 'What it can do', 'What it cannot do'],
+          rows: [
+            ['1. Rolling-window reset & prompt batching', 'Wait until timestamp shown in banner (typically 3–5 hrs)', 'Restores your exact flagship ChatGPT model and custom GPT / Project state at $0', 'Cannot let you send urgent messages right now while the timer is active'],
+            ['2. Switch models inside ChatGPT', 'Immediate (0 sec)', 'Lets you keep typing in the same ChatGPT thread on a lighter/faster model tier', 'Cannot unlock the capped flagship/reasoning model or bypass file-upload cooldowns'],
+            ['3. Ask multiple AIs in parallel / Continue in another AI', 'Immediate (one click via ModelAny)', 'Carries your current ChatGPT context into Claude, Gemini, DeepSeek or Kimi—or splits prompts across 11 AIs so one cap never stalls you', 'Cannot execute OpenAI-only custom GPT actions or alter OpenAI’s server-side quota'],
+          ],
+        }),
+        section('route-1', 'Path 1: Time the rolling reset (and stop burning turns early)', [
+          'ChatGPT caps run on a rolling window starting from your first message in that burst—not a midnight clock reset. Read the exact unlock timestamp printed in the limit banner, batch your follow-up edits into one structured prompt instead of five one-line nudges, and start a fresh chat whenever you change topics.',
+          'What it can do: Restore full access to the exact flagship or reasoning model inside your existing ChatGPT thread without changing tools or paying extra. What it cannot do: Give you an immediate reply before the rolling window expires, or recover turns wasted on short “fix typo” follow-ups.',
         ]),
-        section('avoid', 'What to avoid', [
-          'Searches for “how to bypass ChatGPT usage limit” mostly lead to methods that do not raise the cap: extra accounts, VPN rotation, or scripted requests. Bulk account creation, VPN rotation to dodge regional rules, or automation that fakes human pace violate the provider’s terms and put your account at risk. None of them raise the cap anyway. ModelAny does not do these things: it opens sites, fills your prompt and clicks send only when you tell it to.',
+        section('route-2', 'Path 2: Switch models inside ChatGPT', [
+          'When one model tier (such as a heavy reasoning model or flagship GPT tier) hits its cap, open the model picker at the top of ChatGPT—or click the fallback option in the limit notice—to drop down to a lighter, faster model for drafting, formatting and routine edits.',
+          'What it can do: Keep your work moving immediately inside the same ChatGPT conversation history and workspace. What it cannot do: Match top-tier multi-step reasoning on hard code/math bugs, or lift account-wide image/file upload cooldowns once those separate buckets are empty.',
         ]),
-        section('reduce', 'Hitting the cap often? Reduce how fast you spend it', [
-          'If the limit arrives mid-task several days in a row, the problem is usually how the thread is being used rather than the plan. Long attachments and repeated instructions are charged with the rest of the conversation, so restating the brief in turn ten costs more than fixing it in turn one. Ask for the shortest complete answer, and start a new chat when the topic changes instead of carrying a long history forward.',
-          'Spend the fast models on drafting, reformatting and summarizing—they generally carry more headroom—and keep the reasoning-heavy model for the steps that genuinely need it. If the same cap lands at the same hour every day, a higher plan is the honest fix; rotating evasions is not.',
+        section('route-3', 'Path 3: Ask multiple AIs in parallel—or continue the chat in Claude, Gemini or DeepSeek', [
+          'The fastest real-world way to bypass a ChatGPT limit mid-deadline is to stop relying on a single provider’s quota. With the free ModelAny browser extension installed on Chrome or Edge, you have two immediate moves: click Continue in another AI on the locked ChatGPT page to pack the visible turns into Claude, Gemini, DeepSeek or Kimi and keep working without re-explaining; or use Ask Multiple AI at Once to send one prompt to several official AI accounts in parallel so a single cap never blocks delivery.',
+          'What it can do: Let you finish the exact task in seconds on frontier models (Claude, Gemini, DeepSeek, Kimi) with your conversation context carried over automatically under your own free or paid accounts. What it cannot do: Reset OpenAI’s server counter, migrate proprietary Custom GPT backend actions, or bypass any provider’s terms of service.',
+        ]),
+        section('avoid', 'Why “hack” ChatGPT limit bypass tricks fail (and risk your account)', [
+          'Most viral “bypass ChatGPT usage limit” tricks—clearing browser cache, incognito tabs, VPN IP rotation, shared session cookies, or scripted human-pace bots—either drop you onto an even stricter logged-out guest tier or violate OpenAI’s Terms of Use. Because quota tracking is tied to your authenticated account ID on OpenAI’s backend, client-side tricks never add messages to your plan.',
         ]),
       ],
       related: [
-        link('/continue-chat-in-another-ai/', 'Continue a ChatGPT chat in Claude'),
-        link('/chatgpt-vs-claude-vs-gemini-same-prompt/', 'Same prompt, three answers'),
-        link('/ai-chat-memory/', 'Save the thread before switching'),
-        link('/alternatives/free-chatgpt/', 'Free ChatGPT alternatives'),
-        link('/export-chatgpt-conversation/', 'Export the thread before you switch'),
+        link('/continue-chat-in-another-ai/', 'Continue my conversation with AI (keep context)'),
+        link('/ask-multiple-ai-at-once/', 'Ask multiple AI at once from one prompt box'),
+        link('/ai-chat-comparison/', 'AI chat & model comparison: 11-model benchmark hub'),
+        link('/alternatives/free-chatgpt/', 'Free ChatGPT tier vs free alternatives'),
+        link('/export-chatgpt-conversation-to-pdf/', 'Export the ChatGPT conversation to PDF before switching'),
+        link('/ai-chat-memory/', 'Save the thread to a searchable local memory library'),
       ],
       faqs: [
+        {
+          q: 'How do I bypass the ChatGPT message limit right now?',
+          a: 'You cannot erase OpenAI’s server-side cap, but you can bypass the bottleneck immediately in two safe ways: switch to a lighter model in the ChatGPT model picker for routine turns, or click ModelAny → Continue in another AI on the page to carry your conversation context straight into Claude, Gemini or DeepSeek and finish the task there.',
+        },
+        {
+          q: 'Does clearing cookies, incognito mode or a VPN bypass the ChatGPT limit?',
+          a: 'No. Usage caps are tracked on OpenAI’s servers per account and rolling time window, not in browser cookies or IP addresses. Logging out into incognito actually gives you a smaller guest model with tighter caps and no saved history.',
+        },
         {
           q: 'When does the ChatGPT usage limit reset?',
-          a: 'Message caps refresh on a rolling window that depends on your plan and model. OpenAI documents the current limits on its help pages—the message itself usually names when you can continue.',
+          a: 'ChatGPT message caps refresh on a rolling window (commonly every 3 to 5 hours for flagship tiers, or weekly for certain deep-reasoning tiers) rather than at midnight. The exact unlock time for your account is shown inside the limit banner.',
         },
         {
-          q: 'Will ModelAny bypass the limit?',
-          a: 'No. ModelAny does not bypass usage limits, captchas or security checks on any site. It performs the same steps you would do by hand: open the page, paste the prompt, send.',
+          q: 'Does ModelAny hack or violate ChatGPT’s usage limits?',
+          a: 'Never. ModelAny does not tamper with quotas, captchas or rate limits on any site. It helps you continue your conversation in other official AI accounts you already use—or ask multiple AIs in parallel—using normal browser actions you trigger yourself.',
         },
         {
-          q: 'Does the other AI see my whole ChatGPT history?',
-          a: 'No. Only the context package prepared from the current page is sent to the site you move to, with recent-turn trimming on long chats.',
-        },
-        {
-          q: 'How do I bypass the ChatGPT usage limit?',
-          a: 'There is no legitimate way to remove the cap itself—it applies to your account, plan and window, and attempts to bypass it (extra accounts, VPN rotation, automation that fakes human pace) break the provider’s terms and risk the account without raising the limit. What works is spending the remaining quota deliberately: wait for the rolling reset, move lighter subtasks to a faster model inside ChatGPT, continue the conversation in Claude or DeepSeek with the context carried over, and upgrade only if you hit the same cap several days running.',
-        },
-        {
-          q: 'How do I reduce ChatGPT usage so I hit the limit less often?',
-          a: 'Keep long documents and repeated instructions out of the thread: state the task once, ask for the shortest answer that is still complete, and start a fresh chat when the topic changes instead of carrying a huge history. Move drafting and reformatting work to the faster models, which generally have more headroom, and save the reasoning-heavy model for the steps that genuinely need it.',
+          q: 'How do I stop hitting the ChatGPT limit so fast?',
+          a: 'Combine edits and constraints into one clear prompt instead of sending rapid one-line follow-ups, use fast models for rough drafting, start a new chat when switching topics, and split comparison tasks across multiple AIs at once so ChatGPT only handles the steps it does best.',
         },
       ],
-      ctaHeading: 'Keep the task moving when the cap hits',
-      ctaBody: 'Install ModelAny and use Continue in another AI on any supported chat page. Free, local-first, no API key.',
+      ctaHeading: 'Hit a ChatGPT cap? Keep going in Claude or DeepSeek in one click',
+      ctaBody: 'Install ModelAny free on Chrome or Edge to carry context into another AI or ask up to 11 models at once—local-first, no API key.',
     },
     zh: {
-      eyebrow: '用量限制',
-      leadHeading: 'ChatGPT 提示达到用量上限时，真正有效的做法',
+      eyebrow: '用量上限应对指南',
+      leadHeading: 'ChatGPT 达到消息/次数限制怎么办？3 条实测可行的接续路径',
       lead: [
-        '当 ChatGPT 显示用量上限提示，限制只作用于该账号、该套餐、该时间窗。没有什么“安全绕过”能直接解除上限；你能做的是把剩余额度花在刀刃上，并在重置前让任务在别处继续推进。',
-        '其中一种方式内置于 ModelAny：把当前对话连同上下文带到 Claude、Gemini、DeepSeek 等其他支持的 AI 继续，不需要从头重新解释任务。',
+        '当页面弹出 ChatGPT 用量上限（usage limit / message cap）提示时，很多人第一反应是搜「怎么绕过 ChatGPT 次数限制」。先把客观事实说透：OpenAI 的额度按账号 ID、模型档位和滚动时间窗在服务端记账，清缓存、开无痕窗口或换节点都不会把服务端计数器清零。',
+        '真正能让手头工作立刻继续推进的，是绕开当前被锁死的单一模型窗口。下面给出三条立刻可执行的路径——等滚动窗口重置、站内切换轻量模型、以及多模型并行提问/带上下文换 AI 接力——并逐条写清「能做什么、不能做什么」。',
       ],
       sections: [
-        section('options', '四种正规做法', [], [
-          '等重置：限额按滚动时间窗刷新。记下提示出现的时刻，到点后同一任务通常可以直接继续',
-          '站内换模型：轻量模型的剩余额度一般更多——把改写、整理类子任务交给轻量模型，把重模型留给关键步骤',
-          '换 AI 继续：在对话页用 ModelAny →「换个模型继续」，把近期对话带上下文移到 Claude、Gemini、DeepSeek 或 Kimi 接着聊',
-          '反复触顶再升级：如果连续多天在同一时段触顶，诚实的解法是升级该平台套餐，而不是轮换各种规避手段',
-        ], true),
-        section('context', '带着上下文换模型', [
-          '「换个模型继续」会把当前页面上可见的对话轮次整理成上下文块，并填入目标站点。长对话会优先保留最近若干轮；仍然重要的早期约束（目标、格式、截止时间）最好在下一条消息开头重申一遍。',
+        section('three-ways', '三条可行路径速查对比', [
+          '先看清每条路径的恢复速度与能力边界，按任务紧急程度选：',
+        ], null, false, {
+          caption: '遇到 ChatGPT 次数限制时的三条正规路径对比',
+          head: ['路径', '恢复耗时', '能做什么', '不能做什么'],
+          rows: [
+            ['1. 等待滚动重置 + 合并追问', '按横幅提示等待（常见 3–5 小时）', '零成本恢复原对话里的旗舰/推理模型与项目上下文', '倒计时结束前无法发出急件消息'],
+            ['2. 在 ChatGPT 站内切换轻量模型', '立即（0 秒）', '留在当前对话线程里继续改写、润色、整理格式', '无法解锁已触顶的重推理模型，也解不开文件/图片上传冷却'],
+            ['3. 多模型并行提问 / 带上下文换 AI 继续', '立即（ModelAny 一键接力）', '把当前对话上下文一键带去 Claude、Gemini、DeepSeek、Kimi 接着做，或一问多答分摊额度', '不能运行 OpenAI 专属自定义 GPT 动作，也不修改 OpenAI 服务端配额'],
+          ],
+        }),
+        section('route-1', '路径一：卡准滚动重置时间（并减少无效追问消耗）', [
+          'ChatGPT 的消息上限按滚动时间窗刷新（从该窗口第一条消息算起），而不是每天零点统一清零。记下提示条里显示的解锁时间，后续把零散的「改短一点」「换个语气」合并成一条完整指令再发，换话题时直接新开对话。',
+          '能做什么：不换工具、不额外花钱，在倒计时结束后原封不动回到同一条旗舰模型对话。不能做什么：无法在锁定期内立刻拿到回复，也追不回此前因碎句追问浪费掉的轮次。',
         ]),
-        section('avoid', '不要做的事', [
-          '批量注册小号、用 VPN 轮换规避地区规则、或模拟人类节奏的自动化，都违反服务商条款，账号风险自担，而且上限并不会因此提高。ModelAny 不做这些：它只打开页面、填入你的提示词，并在你确认后点击发送。',
+        section('route-2', '路径二：在 ChatGPT 站内切换到轻量/快速模型', [
+          '通常是旗舰模型或深度推理模型先触顶，而轻量模型的剩余额度往往宽裕得多。点顶部模型选择器（或限额提示里的切换入口），把初稿润色、翻译、提取表格等子任务切给轻量模型，把珍贵的旗舰额度留给核心架构或排错步骤。',
+          '能做什么：零等待留在同一个 ChatGPT 窗口和历史记录里把常规任务收尾。不能做什么：在复杂多步推理或疑难 Bug 上难以完全替代顶配推理模型，且无法绕过独立计数的附件上传上限。',
+        ]),
+        section('route-3', '路径三：多模型并行提问，或带上下文一键换到 Claude / DeepSeek 继续', [
+          '赶截止时间最稳的做法，是不把所有鸡蛋放在单一账号配额里。安装免费的 Chrome / Edge 扩展 ModelAny 后有两种用法：一是在触顶的 ChatGPT 页面点右侧「换个模型继续」，把可见对话轮次自动打包带进 Claude、Gemini、DeepSeek 或 Kimi 接着聊，不用重头解释背景；二是平时就用「同时问多个 AI」把问题并行发给多家官网，一家限流完全不耽误看其他家的结果。',
+          '能做什么：几秒内带着前文上下文在 Claude、DeepSeek、Kimi 等第一梯队模型上无缝做完当前任务，复用你已有的各家免费或会员账号。不能做什么：不会破解或篡改 OpenAI 的服务端限额，也不会迁移自定义 GPT 的私有后台接口。',
+        ]),
+        section('avoid', '为什么网上流传的「破解限额偏方」没用且伤号', [
+          '清理 Cookie、开无痕模式、频繁切 IP 或用脚本模拟请求，要么直接退化成模型更弱且不存记录的未登录访客模式，要么触发平台风控导致封号。额度绑定在服务端账号上，正规分流与跨模型接力才是长期可持续的工作流。',
         ]),
       ],
       related: [
-        link('/zh/continue-in-another-ai/', '换个 AI 继续聊'),
-        link('/zh/ai-memory/', '换之前先存档'),
-        link('/export-chatgpt-conversation/', '导出对话为本地文件'),
+        link('/zh/continue-in-another-ai/', '带着上下文换个 AI 继续聊'),
+        link('/zh/ask-multiple-ai-at-once/', '一次提问同时问多个 AI'),
+        link('/zh/export-chatgpt-conversation-to-pdf/', '切换前先把 ChatGPT 对话导出为 PDF'),
+        link('/zh/free-ai-no-login/', '免登录免费 AI 网站实测'),
+        link('/zh/ai-memory/', '把重要对话存入本地记忆库'),
       ],
       faqs: [
         {
-          q: 'ChatGPT 用量上限什么时候重置？',
-          a: '消息上限按滚动时间窗刷新，具体取决于套餐与模型。OpenAI 会在帮助页更新当前额度；提示信息本身通常也会说明何时可以继续。',
+          q: '清浏览器缓存或开无痕窗口能解除 ChatGPT 次数限制吗？',
+          a: '不能。限额按账号在 OpenAI 服务器端统计；退出登录开无痕只会变成访客状态，不仅模型档位更低、上下文更短，聊完关掉窗口记录也没了。',
         },
         {
-          q: 'ModelAny 能绕过限制吗？',
-          a: '不能。ModelAny 不绕过任何站点的用量限制、验证码或安全检查。它做的只是你手动也会做的动作：打开页面、粘贴提示词、发送。',
+          q: 'ChatGPT 用量上限多久恢复？',
+          a: '按滚动时间窗恢复（常见旗舰档为 3–5 小时滚动窗口，部分深度推理模型按周计），具体可继续提问的时刻会直接写在输入框上方的提示横幅里。',
+        },
+        {
+          q: 'ModelAny 会破解限制导致封号吗？',
+          a: '绝不会。ModelAny 不破解任何网站的配额、验证码或安全机制；它只是在你点击时帮你把当前页面可见的对话整理好、带去你已登录的另一个官方 AI 网站继续工作。',
         },
       ],
-      ctaHeading: '触顶不让任务停摆',
-      ctaBody: '安装 ModelAny，在支持的对话页使用「换个模型继续」。免费、本地优先、无需 API Key。',
+      ctaHeading: 'ChatGPT 到上限？一键带上下文去 DeepSeek 或 Claude 接着聊',
+      ctaBody: '在 Chrome 或 Edge 免费安装 ModelAny，支持跨 11 个 AI 官网无缝接力与一问多答，本地优先、无需 API Key。',
     },
   },
 
@@ -1803,63 +1981,73 @@ const COPY = {
       ctaBody: 'Install ModelAny for Chrome or Edge, stay signed in to the AI sites you use, and send one prompt to all of them at once. Free, no API key.',
     },
     zh: {
-      eyebrow: '免登录访问',
-      leadHeading: '“免登录的免费 AI”到底哪些能打开，代价是什么',
+      eyebrow: '免登录与免费访问指南',
+      leadHeading: '「免登录的免费 AI」哪些真能打开就问？四类门口条件与 1 分钟验证法',
       lead: [
-        '这句话承诺的事情很简单：不用注册就能用的 AI 对话。实际遇到的往往是一堵墙——登录提示、手机号，或者本质上是七天订阅的「免费试用」。承诺与现实之间的落差，正是这个词有搜索量的原因。',
-        '本页把「免登录」拆成三种不同的含义，说明各官网在门口到底要什么，并给出一个一分钟内验证任何站点的方法。',
+        '搜「免登录免费 AI」的人想要的很简单：打开网页就能直接对话，别先弹手机号、二维码或假免费订阅墙。现实却是大部分打着免登录旗号的聚合镜像站只给 1 条残缺回答就开始卖会员，而官方大站对「免登录」的开放边界也截然不同。',
+        '本页把「免登录免费 AI」拆成四类真实的门口条件，列出海外与国内主流官方站点的实际门槛，并给你一套 60 秒无痕窗口验真法——在交出手机号或邮箱前先看清底牌。',
       ],
       sections: [
-        section('mean', '「免登录」其实包含三种诉求', [
-          '这类搜索混合了三种意图。它们在关键词工具里看起来一样，打开网页后的体验完全不同。',
+        section('front-door', '主流 AI 官网与聚合站的四类「门口条件」对照', [
+          '先分清网站在门口到底要什么，能省掉 90% 的无效试错：',
+        ], null, false, {
+          caption: '四类「免费 / 免登录 AI」访问形态与真实代价',
+          head: ['访问形态', '代表站点 / 场景', '实际能用到什么程度', '隐藏代价与限制'],
+          rows: [
+            ['1. 未登录访客模式（真·打开即问）', 'chatgpt.com 网页访客模式、Perplexity 基础搜索问答（需对应网络环境）', '无需注册可直接输入问题拿到回答', '仅分配基础轻量模型、不能传大附件、刷新或关窗易丢历史、轮数上限紧'],
+            ['2. 大陆直连 + 手机号免费用（免绑卡）', 'DeepSeek、豆包、Kimi、通义千问、智谱清言（GLM）、腾讯元宝、文小言', '手机号验证码登录后长期免费使用主力对话与联网/长文档功能', '仍需实名手机号建号，不属于匿名无号访问'],
+            ['3. 海外邮箱/Google 账号免费层（免信用卡）', 'Claude.ai、Gemini、Grok 官方免费档', '可使用官方正版模型，无需绑定信用卡', '有滚动时间窗次数限制（如 3–5 小时窗口）及地区访问要求'],
+            ['4. 第三方「免登录套壳站」（避坑）', '搜索广告或来路不明的镜像站', '首条「你好」秒回，第二条真实问题截断弹付费码', '模型常以小充大、提示词经未知第三方服务器留存，隐私与跑路风险极高'],
+          ],
+        }),
+        section('mean', '「免登录」背后的三种真实诉求', [
+          '关键词工具里同一个词，落在具体工作里其实是三件事：',
         ], [
-          '完全不用账号——打开就是输入框。最少见，通常伴随消息条数上限或模型降级。',
-          '不用信用卡——需要账号，但免费层是真实的，不要求支付信息。这是多数大厂实际提供的形式。',
-          '不用邮箱验证——用手机号或第三方登录代替邮箱。它仍然是账号，只是感觉更快。',
-          '还有第四种陷阱：页面能免登录打开，但只给一条演示回答，真正答案卡在注册或付费之后。',
+          '完全不留账号（一次性快查）——适合随手查个语法或公开常识，用完即走，不介意模型降级与不存记录。',
+          '不想绑外币卡 / 不想被自动扣费——真正需要的是「官方永久免费层（Free Tier）」，注册一个账号反而是保护历史记录更稳的做法。',
+          '不想每试一家新模型就重新注册折腾一遍——更高效的解法是把手头已有的两三个官方免费账号并排用起来，而不是到处找来路不明的免登镜像。',
         ]),
-        section('check', '一分钟验证任何「免登录」站点', [], [
-          '用无痕窗口打开。如果立刻要求账号，说明宣传页和产品本身对不上。',
-          '问一个真实问题，不要只输入「你好」，看回答是完整的，还是被截断并附带注册邀请。',
-          '再问第二个问题。次数限制往往出现在第二、第三轮，而不是第一轮。',
-          '留意手机号输入框。那是账号的另一种形式，也是最常见的意外。',
-          '看页脚有没有定价入口。如果只有「注册」和「定价」两条路，免费层就是演示。',
+        section('check', '60 秒无痕窗口验真法（识破假免登录）', [], [
+          '按 Ctrl+Shift+N（Mac 为 ⌘+Shift+N）开无痕窗口打开目标站点：若首屏强制遮罩要求扫码/输手机号，直接关掉，宣传与实际不符。',
+          '第一句直接发一道有格式的真实问题（例如「用 3 条要点解释 HTTP 429 并附一段重试伪代码」），别发「你好」——看回答是否完整输出到底。',
+          '立刻追问第二轮和第三轮：绝大多数套壳站的免费拦截墙设在第 2–3 轮。',
+          '检查浏览器地址栏域名是否为厂商官网（如 chatgpt.com、chat.deepseek.com、kimi.com、doubao.com），拒绝在非官方域名输入任何工作文档或个人信息。',
+        ], true),
+        section('tradeoffs', '免登录不等于更隐私', [
+          '很多人误以为「没登录账号 = 网站不知道我是谁 = 数据绝对安全」。事实上，匿名聊天框同样会记录 IP、浏览器指纹与你输入的全文；来路不明的套壳站甚至会把用户提示词拿去二次分发。凡涉及工作代码、合同或私人信息，永远优先选隐私条款透明的官方网站，并用完及时清理记录。',
         ]),
-        section('tradeoffs', '你会失去什么，不会失去什么', [
-          '免登录入口通常用能力换访问：更小或更旧的模型、不跨会话保存历史、不能上传文件、更紧的消息上限、明天无法接着聊。但有一点不应让步——基础的数据处理。匿名聊天框同样可以记录你的提示词，「免登录」并不等于不留存。',
-          '一次性的小任务，免登录够用。如果这段对话你会回头再看，或涉及敏感内容，即使有免登录选项，选择数据条款清晰的账号通常更稳妥。',
-        ]),
-        section('modelany', '另一条路：不必为每个模型再注册一次', [
-          '如果你真正想摆脱的是「每试一个模型就要注册一次」，除了找免登录站点，还有另一种做法：直接用你已有的账号，一次全用上。ModelAny 是免费的 Chrome / Edge 扩展，把一条提示词发送给你已登录的各个官网——ChatGPT、Claude、Gemini、DeepSeek、Kimi、豆包、通义千问、GLM、腾讯元宝、文小言——并排展示回答。',
-          '它不是匿名聊天框，也不这样宣称：每个回答仍来自对应服务商，受该服务商条款约束。它省掉的是复制粘贴和来回切标签页，而不是账号本身。',
+        section('modelany', '更好的替代方案：把已有的免费官方账号一次全用上', [
+          '如果你找免登录 AI 是因为讨厌「在四五个平台之间反复登录、复制粘贴同一个问题」，直接在 Chrome 或 Edge 安装免费的 ModelAny 扩展即可：保持你在 DeepSeek、豆包、Kimi、通义千问、ChatGPT、Gemini 等官网现有的免费登录状态，输入一次问题即可同时发给最多 11 个官网并排对比回答——零积分费、无需 API Key，也没有任何中间服务器碰你的数据。',
         ]),
       ],
       related: [
-        link('/alternatives/free-chatgpt/', '免费 ChatGPT：官方免费层与替代方案'),
-        link('/alternatives/chatgpt-no-login/', '免登录的 ChatGPT 替代方案'),
-        link('/zh/compare-ai-models/', '同一提示词对比多个模型'),
-        link('/zh/ai-browser-extension/', 'AI 浏览器插件说明'),
+        link('/zh/ask-multiple-ai-at-once/', '一次提问同时问多个 AI（免费扩展）'),
+        link('/zh/chatgpt-usage-limit-workaround/', 'ChatGPT 达到次数限制怎么办'),
+        link('/zh/compare/doubao-vs-chatgpt/', '豆包 vs ChatGPT：公开评测与同题实测'),
+        link('/zh/compare/glm-vs-chatgpt/', 'GLM vs ChatGPT：8 项共有测试对照'),
+        link('/zh/compare/kimi-vs-chatgpt/', 'Kimi vs ChatGPT：长文档与公开评测对照'),
+        link('/zh/compare-ai-models/', '11 模型同题实测工作表'),
       ],
       faqs: [
         {
-          q: '真的存在完全不需要登录的免费 AI 吗？',
-          a: '有些站点打开即可对话，但通常会限制条数或降级模型，而且限制往往在第二、第三轮才出现。建议用无痕窗口配合真实问题自行验证，不要只看宣传页。',
+          q: '现在有哪些官方 AI 真的不登录就能直接对话？',
+          a: '在具备对应地区网络环境时，chatgpt.com 网页版提供未登录访客输入框，Perplexity 也支持未登录直接发起基础问答；国内官方大模型（DeepSeek、豆包、Kimi、通义千问、智谱 GLM 等）均需手机号登录，但登录后免费额度充足且无需绑卡。',
         },
         {
-          q: '「不需要信用卡」等于不需要账号吗？',
-          a: '不等于。多数主打「免信用卡」的服务仍需账号和邮箱，它只说明免费层不要求支付信息，与免账号是两件事。',
+          q: '网上号称「国内免登录直连 ChatGPT 满血版」的网站靠谱吗？',
+          a: '基本不靠谱。绝大多数要么底层接的是廉价小模型冒充旗舰版，要么聊两句就弹高价会员码，且你的提问内容会完全暴露在第三方中转服务器上。国内直连建议直接用 DeepSeek、Kimi、豆包等正版官网。',
         },
         {
-          q: '免登录的对话就是私密的吗？',
-          a: '不一定。「免登录」描述的是访问方式，不是数据处理方式。站点可以在不知道你是谁的情况下记录提示词与回答。发送敏感内容前请先看隐私条款。',
+          q: '「不需要信用卡」等于「免登录」吗？',
+          a: '不等于。免信用卡指的是注册账号后可以一直用官方免费层（Free Tier）而不必填支付信息；对于需要保存历史记录的日常工作，这种官方免费号远比无痕免登框实用。',
         },
         {
-          q: '不想为每个模型都注册账号，还能对比吗？',
-          a: '可以，用已有账号即可。ModelAny 把同一提示词发送给你已登录的各个 AI 官网并排展示回答，无需为每个想试的模型新建账号。',
+          q: '怎样不花钱同时对比多个免费 AI 的回答质量？',
+          a: '在 Chrome 或 Edge 安装免费的 ModelAny 浏览器扩展，登录你已有的两三个免费官方账号（如 DeepSeek + Kimi + 豆包 + ChatGPT 免费版），一次输入即可并排看到各家回答。',
         },
       ],
-      ctaHeading: '用已有账号对比多个模型',
-      ctaBody: '在 Chrome 或 Edge 安装 ModelAny，保持常用 AI 官网登录，把同一提示词一次发给它们。免费，无需 API Key。',
+      ctaHeading: '用已有的免费官方账号，一次并排问遍多家 AI',
+      ctaBody: '在 Chrome 或 Edge 免费安装 ModelAny，直连 DeepSeek、Kimi、豆包、ChatGPT 等 11 个官网，无需 API Key、零中间服务器。',
     },
   },
 };

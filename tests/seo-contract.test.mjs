@@ -86,20 +86,19 @@ test('each benchmark table puts the higher score first', async () => {
   assert.ok(claudeRow < chatgptRow);
 });
 
-test('Chinese comparison hub is published with a reciprocal hreflang pair', async () => {
-  // The zh pair pages need a real in-language parent: without it every
-  // /zh/compare/<pair>/ breadcrumb pointed at /zh/benchmarks/ and the EN hub
-  // had no declared Chinese equivalent.
+test('Chinese comparison hub is published with a reciprocal hreflang pair to /ai-chat-comparison/', async () => {
+  // /compare/ and /compare-ai-models/ are consolidated via 301 into /ai-chat-comparison/,
+  // which now forms the reciprocal hreflang pair with /zh/compare/.
   const [hub, enHub, sitemap] = await Promise.all([
     projectFile('zh/compare/index.html'),
-    projectFile('compare/index.html'),
+    projectFile('ai-chat-comparison/index.html'),
     projectFile('sitemap.xml'),
   ]);
   const vercel = JSON.parse(await projectFile('vercel.json'));
 
   assert.equal(vercel.redirects.find((item) => item.source === '/zh/compare/'), undefined);
   assert.match(hub, /<link rel="canonical" href="https:\/\/www\.modelany\.app\/zh\/compare\/">/);
-  assert.match(hub, /hreflang="en" href="https:\/\/www\.modelany\.app\/compare\/"/);
+  assert.match(hub, /hreflang="en" href="https:\/\/www\.modelany\.app\/ai-chat-comparison\/"/);
   assert.match(hub, /hreflang="zh-CN" href="https:\/\/www\.modelany\.app\/zh\/compare\/"/);
   assert.match(enHub, /hreflang="zh-CN" href="https:\/\/www\.modelany\.app\/zh\/compare\/"/);
   assert.match(hub, /<meta name="robots" content="index, follow/);
@@ -112,7 +111,7 @@ test('Chinese comparison hub is published with a reciprocal hreflang pair', asyn
 test('core comparisons and task guides are indexable with selection content', async () => {
   const [comparison, hub, keptGuide, guide, sitemap] = await Promise.all([
     projectFile('compare/chatgpt-vs-deepseek/index.html'),
-    projectFile('compare/index.html'),
+    projectFile('ai-chat-comparison/index.html'),
     projectFile('best-for/academic-writing/index.html'),
     projectFile('best-for/coding/index.html'),
     projectFile('sitemap.xml'),
@@ -125,7 +124,9 @@ test('core comparisons and task guides are indexable with selection content', as
   assert.match(keptGuide, /What to evaluate/);
   assert.doesNotMatch(guide, /<meta name="robots" content="noindex, follow/);
   assert.match(guide, /Validate the same task with ModelAny/);
-  assert.match(sitemap, /https:\/\/www\.modelany\.app\/compare\/</);
+  assert.match(sitemap, /https:\/\/www\.modelany\.app\/ai-chat-comparison\/</);
+  assert.doesNotMatch(sitemap, /https:\/\/www\.modelany\.app\/compare\/</);
+  assert.doesNotMatch(sitemap, /https:\/\/www\.modelany\.app\/compare-ai-models\/</);
   assert.match(sitemap, /\/compare\/chatgpt-vs-deepseek\//);
   assert.match(sitemap, /\/best-for\/coding\//);
   assert.match(comparison, /public benchmark/i);
@@ -432,19 +433,39 @@ test('the alternatives and pricing hubs only link to kept pages', async () => {
   assert.doesNotMatch(pricingHub, /href="\/pricing\/api-startups\/"/);
 });
 
-test('compare-ai-models is a blank worksheet, not a filled 11-model ranking', async () => {
-  const html = await projectFile('compare-ai-models/index.html');
-  assert.match(html, /<title>Compare AI Models Side by Side — Free \| ModelAny<\/title>/);
-  assert.match(html, /blank same-prompt worksheet/i);
-  assert.match(html, /Blank 11-model worksheet/);
-  assert.match(html, /not a completed 11-model test/i);
+test('compare cluster consolidates into /ai-chat-comparison/ with 301s, merged tables, and zero redirect chains', async () => {
+  assert.equal(await exists('compare/index.html'), false, '/compare/ hub file should be removed');
+  assert.equal(await exists('compare-ai-models/index.html'), false, '/compare-ai-models/ file should be removed');
+  assert.equal(await exists('side-by-side-ai-comparison/index.html'), true, '/side-by-side-ai-comparison/ must remain untouched');
+
+  const vercel = JSON.parse(await projectFile('vercel.json'));
+  const redirectSources = new Set(vercel.redirects.map((r) => r.source));
+  for (const src of ['/compare', '/compare/', '/compare-ai-models', '/compare-ai-models/']) {
+    const rule = vercel.redirects.find((r) => r.source === src);
+    assert.deepEqual(rule, { source: src, destination: '/ai-chat-comparison/', permanent: true });
+  }
+  for (const rule of vercel.redirects) {
+    assert.equal(redirectSources.has(rule.destination), false, `redirect chain detected: ${rule.source} -> ${rule.destination}`);
+  }
+
+  const [hub, sideBySide] = await Promise.all([
+    projectFile('ai-chat-comparison/index.html'),
+    projectFile('side-by-side-ai-comparison/index.html'),
+  ]);
+  assert.match(hub, /Public-evidence coverage for all 11 launcher models/i, 'merged 11-model coverage matrix');
+  assert.match(hub, /cmp-hub-grid/, 'merged pairwise comparison cards');
+  assert.match(hub, /Blank 11-model same-prompt worksheet/i, 'merged blank same-prompt worksheet');
+  assert.match(hub, /intentionally blank/i);
+  assert.match(sideBySide, /<title>Side-by-Side AI Comparison — Free Tool \| ModelAny<\/title>/);
 });
 
-test('homepage footer does not send Ask multiple AIs at once to compare-ai-models', async () => {
+test('homepage keeps its title and routes compare & multi-AI CTAs cleanly without retired URLs', async () => {
   const html = await projectFile('index.html');
-  assert.match(html, /href="\/compare-ai-models\/">Compare AI models \(same prompt\)</);
+  assert.match(html, /<title>Ask Any Model: Compare 11 AIs Side by Side \| ModelAny<\/title>/);
+  assert.match(html, /href="\/ai-chat-comparison\/">AI chat &amp; model comparison</);
   assert.match(html, /href="\/ask-multiple-ai-at-once\/">Ask multiple AIs at once</);
-  assert.doesNotMatch(html, /href="\/compare-ai-models\/">Ask multiple AIs at once</);
+  assert.doesNotMatch(html, /href="\/compare-ai-models\/"/);
+  assert.doesNotMatch(html, /href="\/compare\/"/);
 });
 
 test('Doubao vs ChatGPT does not treat 74.6% as an independent ChatGPT score', async () => {
@@ -454,6 +475,53 @@ test('Doubao vs ChatGPT does not treat 74.6% as an independent ChatGPT score', a
   assert.doesNotMatch(html, /ChatGPT 系配置的最好记录（74\.6%/);
   const switchMatch = html.match(/data-locale-switch="en"[^>]*href="([^"]+)"/) || html.match(/href="([^"]+)"[^>]*data-locale-switch="en"/);
   assert.ok(switchMatch, 'zh pair should have an English locale switch');
-  assert.equal(switchMatch[1], '/compare/');
+  assert.equal(switchMatch[1], '/ai-chat-comparison/');
+});
+
+test('upgraded SEO target pages cover required search intents and Chinese counterparts', async () => {
+  const [bypass, pdf, cont, multi, zhBypass, zhPdf, zhMulti, zhNoLogin, glmZh, kimiZh] = await Promise.all([
+    projectFile('chatgpt-usage-limit-workaround/index.html'),
+    projectFile('export-chatgpt-conversation-to-pdf/index.html'),
+    projectFile('continue-chat-in-another-ai/index.html'),
+    projectFile('ask-multiple-ai-at-once/index.html'),
+    projectFile('zh/chatgpt-usage-limit-workaround/index.html'),
+    projectFile('zh/export-chatgpt-conversation-to-pdf/index.html'),
+    projectFile('zh/ask-multiple-ai-at-once/index.html'),
+    projectFile('zh/free-ai-no-login/index.html'),
+    projectFile('zh/compare/glm-vs-chatgpt/index.html'),
+    projectFile('zh/compare/kimi-vs-chatgpt/index.html'),
+  ]);
+
+  // Step 2: bypass intent in Title, H1, lead + 3 paths with can/cannot do
+  assert.match(bypass, /<title>How to Bypass ChatGPT Message Limit \(3 Safe Ways\) \| ModelAny<\/title>/);
+  assert.match(bypass, /<h1>How to bypass the ChatGPT message limit \(3 ways that actually work\)<\/h1>/);
+  assert.match(bypass, /how to bypass ChatGPT message limit/i);
+  assert.match(bypass, /ChatGPT limit bypass/i);
+  assert.match(bypass, /bypass ChatGPT limit/i);
+  assert.match(bypass, /What it can do:/);
+  assert.match(bypass, /What it cannot do:/);
+
+  // Step 3: PDF page keeps stable Title/H1 and restores missing query subheadings
+  assert.match(pdf, /<title>Export ChatGPT Conversation to PDF — One Click, Free, No Upload<\/title>/);
+  assert.match(pdf, /<h1>Export a ChatGPT conversation to PDF<\/h1>/);
+  assert.match(pdf, /ChatGPT to PDF/i);
+  assert.match(pdf, /How to print a ChatGPT conversation to PDF/i);
+  assert.match(pdf, /download ChatGPT chat as PDF/i);
+  assert.match(pdf, /Export ChatGPT conversation to PDF on Android/i);
+
+  // Step 4: continue my conversation with AI + shared Claude chat & another account
+  assert.match(cont, /<title>Continue My Conversation with AI — Keep Context Free<\/title>/);
+  assert.match(cont, /<h1>Continue my conversation with AI: switch models without starting over<\/h1>/);
+  assert.match(cont, /continue a shared Claude chat/i);
+  assert.match(cont, /continue a Claude chat in another account/i);
+
+  // Step 5 & 6: Chinese counterparts + ask multiple AI at once
+  assert.match(multi, /<title>Ask Multiple AI at Once — 11 Models, One Prompt \| ModelAny<\/title>/);
+  assert.match(zhBypass, /hreflang="en" href="https:\/\/www\.modelany\.app\/chatgpt-usage-limit-workaround\/"/);
+  assert.match(zhPdf, /hreflang="en" href="https:\/\/www\.modelany\.app\/export-chatgpt-conversation-to-pdf\/"/);
+  assert.match(zhMulti, /hreflang="en" href="https:\/\/www\.modelany\.app\/ask-multiple-ai-at-once\/"/);
+  assert.match(zhNoLogin, /60 秒无痕窗口验真法/);
+  assert.match(glmZh, /LiveBench 7 项共有测试/);
+  assert.match(kimiZh, /LiveBench 7 项共有测试/);
 });
 

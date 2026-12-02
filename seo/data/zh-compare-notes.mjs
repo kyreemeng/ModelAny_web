@@ -19,10 +19,24 @@ export const zhCompareNotes = {
     headline: 'GLM vs ChatGPT：差异集中在哪',
     snapshot: [
       {
+        label: '客观能力分项（LiveBench 7 项共有测试，2026-10-11 快照）',
+        text: '两边共同出现在 LiveBench 全部 7 个分项。GLM 在 Agentic Coding（智能体编程）拿到 60.9 分（第 15），反超 ChatGPT 代表配置的 57.3 分（第 21）；而在通用 Coding（79.7 对 83.9）、推理（85.8 对 92.7，第 1）、数学（89.8 对 96.8，第 3）、语言（79.9 对 90.1，第 2）、数据分析（76.4 对 83.0，第 1）和指令遵循（69.3 对 75.6）上，ChatGPT 保持领先。',
+      },
+      {
         label: '真实代码修复（SWE-bench Verified）',
-        text: '在 2026-10-09 抓取的公开快照里，GLM 5 (high) 修好 72.8% 的真实 GitHub 问题（第 25）。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1，是混用 Claude 的智能体组合，不是独立 ChatGPT。版本选择对结论影响很大。',
+        text: '在 2026-10-11 抓取的公开快照里，GLM 5 (high) 修好 72.8% 的真实 GitHub 问题（第 25）。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1，是混用 Claude 的智能体组合，不是独立 ChatGPT；ChatGPT 单独提交的最好成绩是 GPT 5.2 (high) 的 72.8%，与 GLM 打平。',
       },
     ],
+    comparisonTable: {
+      caption: 'GLM（智谱清言）与 ChatGPT 核心维度对照（核验日期：2026-10-11 快照）',
+      head: ['对比维度', '智谱 GLM（chatglm.cn）', 'ChatGPT（chatgpt.com）'],
+      rows: [
+        ['中国大陆访问与登录', '大陆直连，手机号即可登录', '需非大陆网络环境与对应地区账号'],
+        ['共有公开评测覆盖', '共 8 项：Agentic Coding 60.9 领先；SWE-bench 72.8%', '共 8 项：推理/语言/数学/数据分析等 6 项 LiveBench 领先'],
+        ['主场语言与产品重心', '中文长文、本土办公模板、代码与智能体', '英文生态、多模态（语音/图像）、广泛第三方工具'],
+        ['同题实测方式', '在 ModelAny 勾选智谱 GLM 并排发送', '在 ModelAny 勾选 ChatGPT 并排发送'],
+      ],
+    },
     practical: [
       {
         label: '访问与登录',
@@ -45,28 +59,42 @@ export const zhCompareNotes = {
     decision: [
       {
         label: '选 GLM，如果',
-        text: '你在意打开就能用、手机号即可登录，主力任务是中文写作与中文代码注释，且希望把成本控制在可预测的范围内。公开测试显示它的新版本在代码修复上已与 ChatGPT 代表配置持平。',
+        text: '你在意打开就能用、手机号即可登录，主力任务是中文写作、中文代码注释与多步智能体编程，且希望成本可控。公开快照里它在 Agentic Coding 单项高于 ChatGPT，SWE-bench 独立模型成绩也已持平。',
       },
       {
         label: '选 ChatGPT，如果',
-        text: '你的工作流依赖英文语料、第三方工具接入与成熟的插件生态，或者需要与非中文团队共享同一套提示词与产出格式。',
+        text: '你的工作流依赖英文语料、复杂数学与数据分析、第三方工具接入与成熟的插件生态，或者需要与非中文团队共享同一套提示词与产出格式。',
       },
       {
         label: '不要只看这一个指标',
-        text: '公开数据只覆盖共同出现的测试类别（本对主要是代码修复）。中文长文、语气控制与多轮一致性没有公开同题成绩，必须用上面的三条任务自己跑一遍。',
+        text: '8 项公开数据全部来自英文基准，中文长文、母语语气控制与多轮一致性没有公开同题成绩，必须用上面的三条任务自己跑一遍。',
       },
     ],
-    bottomLine: '在可核验的公开测试里，这一对在代码修复上已经接近打平；拉开日常体验差距的是访问门槛、中文语感与价格结构——这三件事只有你自己的同题实测能回答。',
+    bottomLine: '在 8 项共有公开测试里，ChatGPT 赢在推理、数学与数据分析基本盘，GLM 则在 Agentic Coding 单项反超且 SWE-bench 追平；真正拉开日常体验的是访问门槛与中文语感——用你自己的同题实测最准。',
   },
 
   'kimi-vs-chatgpt': {
     headline: 'Kimi vs ChatGPT：差异集中在哪',
     snapshot: [
       {
+        label: '客观能力分项（LiveBench 7 项共有测试，2026-10-11 快照）',
+        text: '两边共同出现在 LiveBench 7 个分项。Kimi 在 Agentic Coding 拿到 62.2 分（第 11），领先 ChatGPT 的 57.3 分（第 21）；推理（90.7 第 9 对 92.7 第 1）与通用编程（81.4 第 15 对 83.9 第 7）紧咬在 2–2.5 分以内；而在数学（84.4 对 96.8）、语言（85.5 对 90.1）与数据分析（78.7 对 83.0）上，ChatGPT 优势更明显。',
+      },
+      {
         label: '真实代码修复（SWE-bench Verified）',
-        text: '在 2026-10-09 抓取的公开快照里，Kimi 侧提交（Lingxi v1.5 x Kimi K2）修好 71.2% 的真实 GitHub 问题（第 35）。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1 混用组合。差距不大，具体任务上两边互有胜负完全可能。',
+        text: '在 2026-10-11 抓取的公开快照里，Kimi 侧提交（Lingxi v1.5 x Kimi K2）修好 71.2% 的真实 GitHub 问题（第 35）。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1 混用组合；独立 GPT 5.2 (high) 为 72.8%。差距仅一两个百分点。',
       },
     ],
+    comparisonTable: {
+      caption: 'Kimi 与 ChatGPT 核心维度对照（核验日期：2026-10-11 快照）',
+      head: ['对比维度', 'Kimi（kimi.com）', 'ChatGPT（chatgpt.com）'],
+      rows: [
+        ['中国大陆访问与登录', '大陆直连，手机号即可登录', '需非大陆网络环境与对应地区账号'],
+        ['共有公开评测覆盖', '共 8 项：Agentic Coding 62.2 领先；推理 90.7 紧咬', '共 8 项：推理/数学/语言/数据分析等分项排前 3'],
+        ['核心长板场景', '超长 PDF/网页阅读、中文长文总结与提炼', '多模态交互（语音/图像）、高阶数学与跨工具工作流'],
+        ['同题实测方式', '在 ModelAny 勾选 Kimi 附上文档或字幕发送', '在 ModelAny 勾选 ChatGPT 并排发送对照'],
+      ],
+    },
     practical: [
       {
         label: '访问与登录',
@@ -89,28 +117,38 @@ export const zhCompareNotes = {
     decision: [
       {
         label: '选 Kimi，如果',
-        text: '你的高频任务是消化长材料——几十页的 PDF、长网页、会议记录——并且需要在国内直接访问、手机号即登录。它的产品入口就是为这类任务设计的。',
+        text: '你的高频任务是消化长材料——几十页的 PDF、长网页、会议记录——并且需要在国内直接访问、手机号即登录。公开快照里它的智能体编程与推理分项也已进入前列。',
       },
       {
         label: '选 ChatGPT，如果',
-        text: '你需要的是一套覆盖更宽的工作台：图像、语音、工具调用与第三方生态。公开测试里代码修复的差距只有一两分，不足以成为决定性理由。',
+        text: '你需要的是一套覆盖更宽的工作台：高阶数学、数据分析、图像、语音与第三方生态。',
       },
       {
         label: '不要只看这一个指标',
-        text: '公开数据只覆盖代码修复一类，本对的真正差异在长文本处理与语感上，这部分没有公开同题成绩。请用上面的三条任务各跑一次。',
+        text: '8 项公开测试没有覆盖本对真正的胜负手——中文超长文本的细节召回与母语语感。请用上面的三条任务各跑一次。',
       },
     ],
-    bottomLine: '公开测试里代码修复差距只有一两分，但两者的产品重心不同：长材料阅读 vs 全能生态。用你自己最重的那类任务各跑一次，比看任何榜单都有用。',
+    bottomLine: '8 项共有测试说明 Kimi 在智能体编程和推理上已经追得很紧，而 ChatGPT 在数学和综合生态更稳；遇到长文档中文总结与英文多模态任务，按各自长板分工比二选一更省时间。',
   },
 
   'doubao-vs-chatgpt': {
     headline: 'Doubao vs ChatGPT：差异集中在哪',
     snapshot: [
       {
-        label: '真实代码修复（SWE-bench Verified）',
-        text: '在 2026-10-09 抓取的公开快照里，豆包的智能体组合（TRAE + Doubao-Seed-Code）修好 78.8% 的真实 GitHub 问题，排在该榜第 3。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1，不是独立 ChatGPT 配置。豆包这一项是「智能体框架 + 模型」的组合成绩，不代表模型单独能力的排名。',
+        label: '真实代码修复（SWE-bench Verified，2026-10-11 快照）',
+        text: '在 2026-10-11 抓取的公开快照里，豆包的智能体组合（TRAE + Doubao-Seed-Code）修好 78.8% 的真实 GitHub 问题，排在该榜第 3。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1，不是独立 ChatGPT 配置（独立 GPT 5.2 high 为 72.8%）。豆包这一项是「智能体框架 + 模型」的组合成绩，不代表网页版对话模型单独能力的排名。',
       },
     ],
+    comparisonTable: {
+      caption: '豆包（Doubao）与 ChatGPT 核心维度对照（核验日期：2026-10-11 快照）',
+      head: ['对比维度', '豆包（doubao.com）', 'ChatGPT（chatgpt.com）'],
+      rows: [
+        ['中国大陆访问与终端', '大陆直连，手机号即登，桌面网页 + 手机端生态完整', '需非大陆网络环境与对应地区账号'],
+        ['共有公开评测证据', 'SWE-bench Verified：78.8%（第 3，TRAE 智能体组合）', 'SWE-bench Verified：74.6%（混用组合）/ 72.8%（独立 GPT 5.2）'],
+        ['日常高频主场', '中文日常问答、短视频/新媒体文案、快速口语交互', '英文深度写作、复杂数理推理、跨国团队通用工作流'],
+        ['同题实测重点', '检查事实核查严谨度与代码修复是否一步跑通', '检查中文语感是否带翻译腔及国内术语准确度'],
+      ],
+    },
     practical: [
       {
         label: '访问与登录',
@@ -195,10 +233,20 @@ export const zhCompareNotes = {
     headline: '通义千问 vs ChatGPT：差异集中在哪',
     snapshot: [
       {
-        label: '真实代码修复（SWE-bench Verified）',
-        text: '在 2026-10-09 抓取的公开快照里，这一对只有一项共同测试：SWE-bench Verified。代表 Qwen 的提交修好 40.6%。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1 混用组合。两边都是智能体组合成绩，且 Qwen 侧并非最新一代模型——单凭这一项不足以下整体结论。',
+        label: '真实代码修复（SWE-bench Verified，2026-10-11 快照）',
+        text: '在 2026-10-11 抓取的公开快照里，这一对只有一项共同测试：SWE-bench Verified。代表 Qwen 的历史提交修好 40.6%（第 137）。被标成 ChatGPT 的最高分 74.6% 来自 JoyCode + Claude 4 Sonnet + GPT-4.1 混用组合（独立 GPT 5.2 high 为 72.8%）。两边都是特定智能体提交成绩，且 Qwen 侧并非最新一代线上主力模型——单凭这一项不足以下整体结论。',
       },
     ],
+    comparisonTable: {
+      caption: '通义千问（Qwen）与 ChatGPT 核心维度对照（核验日期：2026-10-11 快照）',
+      head: ['对比维度', '通义千问（qianwen.com）', 'ChatGPT（chatgpt.com）'],
+      rows: [
+        ['中国大陆访问与登录', '大陆直连，手机号/阿里系账号即登', '需非大陆网络环境与对应地区账号'],
+        ['模型生态与开放度', '办公文档深度集成 + Qwen 开源权重可自部署', '闭源托管为主，英文插件与多模态生态成熟'],
+        ['共有公开评测覆盖', '仅 SWE-bench 1 项旧版智能体记录（40.6%），参考有限', 'SWE-bench 74.6%（混用）/ 72.8%（独立 GPT 5.2）'],
+        ['同题实测建议', '重点测中文公文/周报、长文档提炼与业务代码注释', '重点测英文资料检索、跨语言改写与复杂逻辑拆解'],
+      ],
+    },
     practical: [
       {
         label: '访问与登录',

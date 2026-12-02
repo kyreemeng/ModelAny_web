@@ -49,13 +49,13 @@
   <a href="#main" class="skip-link">跳到主要内容</a>
   <header class="site-header"><div class="container nav-container">
     <a href="/zh/" class="brand" aria-label="ModelAny 首页"><img src="../../../assets/favicon-192.png" alt="" class="brand-icon" width="36" height="36"><span class="brand-text">ModelAny</span></a>
-    <nav class="nav-menu" id="nav-menu" aria-label="主导航"><a href="/zh/compare/">模型对比</a><a href="/zh/benchmarks/">评测数据</a><a href="/compare/" data-locale-switch="en" class="locale-switch nav-menu-locale" hreflang="en" lang="en"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>English</span></a><a href="https://chromewebstore.google.com/detail/modelany/kbpnggjenonafpcigahfaeiooojepfjn?utm_source=item-share-cb" data-download-cta>安装扩展</a></nav>
+    <nav class="nav-menu" id="nav-menu" aria-label="主导航"><a href="/zh/compare/">模型对比</a><a href="/zh/benchmarks/">评测数据</a><a href="/ai-chat-comparison/" data-locale-switch="en" class="locale-switch nav-menu-locale" hreflang="en" lang="en"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>English</span></a><a href="https://chromewebstore.google.com/detail/modelany/kbpnggjenonafpcigahfaeiooojepfjn?utm_source=item-share-cb" data-download-cta>安装扩展</a></nav>
     <div class="nav-actions">
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" type="button">
         <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       </button>
-      <a href="/compare/" data-locale-switch="en" class="locale-switch locale-switch-compact" lang="en" aria-current="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>English</span></a>
+      <a href="/ai-chat-comparison/" data-locale-switch="en" class="locale-switch locale-switch-compact" lang="en" aria-current="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>English</span></a>
       <a href="https://chromewebstore.google.com/detail/modelany/kbpnggjenonafpcigahfaeiooojepfjn?utm_source=item-share-cb" data-download-cta class="btn btn-primary btn-pill nav-cta">安装扩展</a>
       <button class="menu-toggle" id="menu-toggle" aria-label="切换导航菜单" aria-expanded="false" aria-controls="nav-menu">
         <span class="menu-bar"></span>
@@ -78,6 +78,7 @@
         <section class="seo-section cmp-verdict-first" aria-labelledby="verdict-heading"><h2 id="verdict-heading">先给结论</h2><p class="cmp-answer">两个都能大陆直连的国产模型，同题实测的成本最低。公开测试显示 GLM 5 在代码修复上暂时领先，但版本迭代很快——把这一页存的快照日期和你实测的日期对齐，再下结论。</p></section>
         <section class="seo-section" aria-labelledby="pair-differences-heading">
           <h2 id="pair-differences-heading">GLM vs DeepSeek：差异集中在哪</h2>
+          
           <h3>公开评测快照里的差异</h3>
           <ul>
             <li><strong>真实代码修复（SWE-bench Verified）：</strong>在 2026-10-09 抓取的公开快照里，GLM 5 (high) 修好 72.8% 的真实 GitHub 问题（第 25），DeepSeek V3.2 (high) 为 70%（第 46）。这批测试里 GLM 领先约 3 个百分点；说明「选对版本」比「选对品牌」影响更大。</li>
@@ -484,7 +485,8 @@
             <li><a href="/zh/compare/deepseek-vs-claude/">DeepSeek vs Claude</a></li>
             <li><a href="/zh/compare/deepseek-vs-gemini/">DeepSeek vs Gemini</a></li>
             <li><a href="/zh/compare/claude-vs-gemini/">Claude vs Gemini</a></li>
-            <li><a href="/zh/compare-ai-models/">用同一提示词对比多个模型（对比主页）</a></li>
+            <li><a href="/zh/compare/">查看全部中文大模型对比主页</a></li>
+            <li><a href="/zh/ask-multiple-ai-at-once/">同时问多个 AI：一次输入让 11 个官网并排作答</a></li>
           </ul>
         </section>
         <section class="seo-section" aria-labelledby="sources-heading">
@@ -501,7 +503,7 @@
       <section class="seo-cta"><h2>用同一提示词比较多个模型</h2><p>ModelAny 是免费的浏览器扩展，源码公开可审阅，已在 <a href="https://chromewebstore.google.com/detail/modelany/kbpnggjenonafpcigahfaeiooojepfjn?utm_source=item-share-cb" target="_blank" rel="noopener noreferrer">Chrome 网上应用店</a> 与 <a href="https://microsoftedge.microsoft.com/addons/detail/lfeckjibcfbjfdlepidpmnalpfimhdli" target="_blank" rel="noopener noreferrer">Microsoft Edge 加载项</a> 上架。草稿、设置与历史保留在浏览器本地。</p><a href="https://chromewebstore.google.com/detail/modelany/kbpnggjenonafpcigahfaeiooojepfjn?utm_source=item-share-cb" data-download-cta class="btn btn-primary btn-pill">安装扩展</a></section>
     </article>
   </div></main>
-  <footer class="site-footer"><div class="container footer-container"><div class="footer-brand"><span>ModelAny</span></div><nav class="footer-links" aria-label="页脚导航"><a href="/zh/">首页</a><a href="/zh/compare/">模型对比</a><a href="/zh/benchmarks/">评测数据</a><a href="/zh/compare-ai-models/">同题对比教程</a><a href="/zh/privacy.html">隐私</a><a href="/compare/" data-locale-switch="en">English</a><a href="https://chromewebstore.google.com/detail/modelany/kbpnggjenonafpcigahfaeiooojepfjn?utm_source=item-share-cb" data-download-cta>安装扩展</a></nav></div></footer>
+  <footer class="site-footer"><div class="container footer-container"><div class="footer-brand"><span>ModelAny</span></div><nav class="footer-links" aria-label="页脚导航"><a href="/zh/">首页</a><a href="/zh/compare/">模型对比</a><a href="/zh/ask-multiple-ai-at-once/">同时问多个AI</a><a href="/zh/free-ai-no-login/">免登录免费AI</a><a href="/zh/benchmarks/">评测数据</a><a href="/zh/privacy.html">隐私</a><a href="/ai-chat-comparison/" data-locale-switch="en">English</a><a href="https://chromewebstore.google.com/detail/modelany/kbpnggjenonafpcigahfaeiooojepfjn?utm_source=item-share-cb" data-download-cta>安装扩展</a></nav></div></footer>
   <script src="../../../locale.js" defer></script>
   <script src="../../../download.js" defer></script>
   <script src="../../../script.js" defer></script>
