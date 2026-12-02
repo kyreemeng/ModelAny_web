@@ -2,7 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isValidSnapshot, MODEL_ALIASES } from './sources.mjs';
+import { isValidSnapshot, LAUNCHER_PRODUCTS } from './sources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SNAPSHOT_PATH = join(ROOT, 'benchmarks', 'data', 'latest.json');
@@ -23,117 +23,175 @@ function formatDate(value, lang) {
   return new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
+    timeZone: lang === 'zh' ? 'Asia/Shanghai' : 'UTC',
   }).format(date);
 }
 
-/** Display order: strongest-known general categories first inside each source. */
-const CATEGORY_ORDER = {
-  arena: ['text', 'code', 'search'],
-  livebench: ['Agentic Coding', 'Coding', 'Mathematics', 'Reasoning', 'Data Analysis', 'Instruction Following', 'Language'],
+/** Display order: Arena human preference first, then LiveBench 2.0 objective suites, then SWE-bench Verified. */
+export const CATEGORY_ORDER = {
+  arena: ['text', 'code', 'webdev', 'search', 'vision'],
+  livebench: ['Coding', 'Reasoning', 'Long Agentic', 'Research', 'Data Analysis', 'Browser', 'Design'],
   swebench: ['Verified'],
 };
 
-const CATEGORY_LABEL = {
+export const CATEGORY_LABEL = {
   arena: {
-    text: { en: 'General chat preference', zh: '通用对话偏好' },
-    code: { en: 'Coding preference', zh: '编程偏好' },
-    search: { en: 'Search-style preference', zh: '搜索类偏好' },
+    text: { en: 'General Chat', zh: '通用对话' },
+    code: { en: 'Coding Preference', zh: '编程偏好' },
+    webdev: { en: 'WebDev Arena', zh: 'Web 开发' },
+    search: { en: 'Search Arena', zh: '联网搜索' },
+    vision: { en: 'Vision & Multimodal', zh: '视觉多模态' },
   },
   livebench: {
-    'Agentic Coding': { en: 'Agentic coding', zh: '智能体编程' },
-    Coding: { en: 'Coding tasks', zh: '编程任务' },
-    Mathematics: { en: 'Mathematics', zh: '数学' },
-    Reasoning: { en: 'Reasoning', zh: '推理' },
-    'Data Analysis': { en: 'Data analysis', zh: '数据分析' },
-    'Instruction Following': { en: 'Instruction following', zh: '指令遵循' },
-    Language: { en: 'Language tasks', zh: '语言任务' },
+    Coding: { en: 'Coding Tasks', zh: '客观编程' },
+    Reasoning: { en: 'Reasoning', zh: '逻辑推理' },
+    'Long Agentic': { en: 'Long Agentic', zh: '长程智能体' },
+    Research: { en: 'Deep Research', zh: '深度研究' },
+    'Data Analysis': { en: 'Data Analysis', zh: '数据分析' },
+    Browser: { en: 'Browser Use', zh: '浏览器操作' },
+    Design: { en: 'UI & Design', zh: '界面设计' },
   },
   swebench: {
-    Verified: { en: 'Real software-issue fixing', zh: '真实软件问题修复' },
+    Verified: { en: 'SWE-bench Verified', zh: '真实代码修复' },
   },
 };
 
-/** Compact column headers for the cross-test podium matrix. */
-const MATRIX_SHORT = {
+export const MATRIX_SHORT = {
   arena: {
     text: { en: 'Chat', zh: '对话' },
-    code: { en: 'Code pref', zh: '代码偏好' },
+    code: { en: 'Code', zh: '编程' },
+    webdev: { en: 'WebDev', zh: 'Web开发' },
     search: { en: 'Search', zh: '搜索' },
+    vision: { en: 'Vision', zh: '视觉' },
   },
   livebench: {
-    'Agentic Coding': { en: 'Agentic', zh: '智能体' },
     Coding: { en: 'Coding', zh: '编程' },
-    Mathematics: { en: 'Math', zh: '数学' },
-    Reasoning: { en: 'Reasoning', zh: '推理' },
+    Reasoning: { en: 'Reason', zh: '推理' },
+    'Long Agentic': { en: 'Agentic', zh: '智能体' },
+    Research: { en: 'Research', zh: '研究' },
     'Data Analysis': { en: 'Data', zh: '数据' },
-    'Instruction Following': { en: 'Instruct', zh: '指令' },
-    Language: { en: 'Language', zh: '语言' },
+    Browser: { en: 'Browser', zh: '浏览器' },
+    Design: { en: 'Design', zh: '设计' },
   },
   swebench: {
-    Verified: { en: 'SWE-bench', zh: 'SWE' },
+    Verified: { en: 'SWE', zh: 'SWE修复' },
   },
+};
+
+const PRODUCT_ZH = {
+  ChatGPT: 'ChatGPT',
+  Claude: 'Claude',
+  Gemini: 'Gemini',
+  DeepSeek: 'DeepSeek',
+  Grok: 'Grok',
+  Kimi: 'Kimi',
+  Qwen: '通义千问 Qwen',
+  Doubao: '豆包 Doubao',
+  GLM: '智谱 GLM',
+  Yuanbao: '腾讯元宝',
+  Wenxin: '文心 ERNIE',
+};
+
+const BRAND_TONE = {
+  ChatGPT: '#10A37F',
+  Claude: '#D97757',
+  Gemini: '#4285F4',
+  DeepSeek: '#5B6CFF',
+  Grok: '#6B7280',
+  Kimi: '#EC4899',
+  Qwen: '#F59E0B',
+  Doubao: '#06B6D4',
+  GLM: '#0EA5E9',
+  Yuanbao: '#22C55E',
+  Wenxin: '#3B82F6',
 };
 
 const LABELS = {
   en: {
-    leadersTitle: 'Who leads each test',
-    leadersNote: 'The gold panel marks the top scorer of that official test category, with the gap to the runner-ups shown beside each score. It is not an overall ranking: scores from different benchmarks cannot be combined.',
-    legend: 'Rank · Model family · Exact model version · Score',
-    gapToTop: 'gap to first place',
-    matrixTitle: 'The podium map across all tests',
-    matrixNote: 'Each row is a model family, sorted by most first places. A cell shows where that family lands in the test column — only top-3 finishes are marked, and every column keeps its own benchmark’s score.',
-    scoreTitle: 'Every score, side by side',
-    scoreNote: 'The same comparison with the numbers left in: each cell is that family’s score and rank in that test, and the highest score in each column is highlighted. Counts beside a family name show how many tests it appears in and how many it tops. The dots are tests the family has no public result for — not zeros.',
-    matrixFamilyCol: 'Model family',
-    families: 'model families compared',
-    source: 'Open original leaderboard',
-    updated: 'Retrieved',
-    sources: 'official sources',
-    records: 'records',
+    updated: 'Last refreshed',
+    schedule: 'Auto-updates every Friday 08:00 (UTC+8)',
+    sourcesUnit: 'official sources',
+    recordsUnit: 'records',
+    fresh: 'Fresh',
+    stale: 'Cached',
+    boardTitle: 'Interactive Model Leaderboard',
+    boardSub: 'Pick any official benchmark below to inspect rankings, exact model versions, and score gaps. Scores remain strictly in each benchmark’s own unit.',
+    rankCol: 'Rank',
+    modelCol: 'Model family & Exact model version',
+    scoreCol: 'Score',
+    gapCol: 'Gap to #1',
+    votesCol: 'Confidence / Votes',
     votes: 'votes',
-    detailTitle: 'Full standings by source',
-    detailNote: 'Each bar is the best-scoring configuration per model family in that test, so one vendor with many agent setups does not crowd out the others. Expand the original leaderboard for every row.',
+    openSource: 'Original leaderboard',
+    scopeLauncher: '11 ModelAny AIs',
+    scopeAll: 'All Models (Top 25)',
+    scoreTitle: 'All-Model Scorecard Matrix',
+    scoreNote: 'Compare every mainstream model family side by side across all benchmarks. Click any column header to sort. Gold, silver, and bronze mark top-3 finishes within each column; dots mean no public result in that test.',
+    familyCol: 'Model family',
+    leadersTitle: 'Category Leaders at a Glance',
+    leadersNote: 'Top 3 model families in each official benchmark. Click any card to inspect its full leaderboard above.',
+    gapToTop: 'gap to #1',
+    winsUnit: '#1 finishes',
+    published: 'Published',
+    warningLabel: 'Refresh notes',
   },
   zh: {
-    leadersTitle: '每项测试的领先者',
-    leadersNote: '金色面板是该官方测试类别的第一名，亚军与季军旁标注了与第一名的差距。这不是全面总排名：不同基准的分数不能相加或直接比较。',
-    legend: '排名 · 模型家族 · 精确模型版本 · 成绩',
-    gapToTop: '与第一名的差距',
-    matrixTitle: '全部测试的领奖台地图',
-    matrixNote: '每一行是一个模型家族，按第一名数量排序。单元格显示该家族在对应测试中的名次，仅标注前三名，且每列保留各自基准的独立分数。',
-    scoreTitle: '全部成绩对照表',
-    scoreNote: '同一批测试的完整数字：每个格子是该模型家族在这项测试中的成绩与名次，每列最高分已标出。名称旁的数字表示它出现在几项测试中、拿下几项第一；点号表示没有公开成绩，而不是零分。',
-    matrixFamilyCol: '模型家族',
-    families: '个模型家族参与对比',
-    source: '查看原始排行榜',
-    updated: '抓取时间',
-    sources: '个官方来源',
-    records: '条记录',
+    updated: '最近刷新',
+    schedule: '每周五 08:00 自动定时刷新',
+    sourcesUnit: '个官方数据源',
+    recordsUnit: '条榜单记录',
+    fresh: '最新',
+    stale: '缓存',
+    boardTitle: '主流大模型实时排行榜',
+    boardSub: '点击下方任意权威评测维度，快速查看各模型排名、精确模型版本与分差。不同评测保持各自原始计量单位，不强行相加。',
+    rankCol: '排名',
+    modelCol: '模型家族 · 精确模型版本',
+    scoreCol: '得分',
+    gapCol: '距第一',
+    votesCol: '置信区间 / 投票数',
     votes: '票',
-    detailTitle: '按来源查看完整名次',
-    detailNote: '每个条形代表该测试中一个模型家族的最好成绩配置，避免同一厂商的多个代理配置挤占榜单。完整名单请展开原始排行榜。',
+    openSource: '查看官方原榜',
+    scopeLauncher: '11 款主流对话 AI',
+    scopeAll: '全部模型 (Top 25)',
+    scoreTitle: '全维度打分对比总表',
+    scoreNote: '一屏横向对比主流模型家族在全部权威测试中的得分与名次，点击任意表头可即时排序。金/银/铜色标出该项前三名；圆点表示暂无公开成绩。',
+    familyCol: '模型家族',
+    leadersTitle: '各细分榜单前三名速览',
+    leadersNote: '每张卡片展示该官方测试的冠亚季军与分差，点击卡片可快速切换到上方完整排行榜。',
+    gapToTop: '与第一名的差距',
+    winsUnit: '项第一',
+    published: '发布于',
+    warningLabel: '抓取提示',
   },
 };
 
+function displayProduct(product, lang) {
+  if (lang === 'zh' && PRODUCT_ZH[product]) return PRODUCT_ZH[product];
+  return product;
+}
+
 function fmtScore(record) {
   if (record.unit === '%') return `${record.score.toFixed(1)}%`;
-  if (record.unit === 'Elo') return String(Math.round(record.score));
+  if (record.unit === 'Elo') return Math.round(record.score).toLocaleString('en-US');
   return record.score.toFixed(1);
 }
 
-/** Human-readable gap to the current leader, e.g. "−13" or "−2.4". */
 function fmtDelta(leaderScore, record) {
   const gap = leaderScore - record.score;
-  if (!(gap > 0)) return '';
+  if (!(gap > 0.05)) return '—';
   const value = record.unit === 'Elo' ? String(Math.round(gap)) : gap.toFixed(1);
   return `−${value}`;
 }
 
-/**
- * Collapse a flat record list into "best configuration per model family",
- * sorted by score, so the leader and the runner-ups are visible at a glance
- * while the exact model version stays on the row for verification.
- */
+function barPercent(score, minScore, maxScore, unit) {
+  if (maxScore <= minScore) return 100;
+  if (unit === 'Elo') {
+    const floor = Math.max(0, minScore - 35);
+    return Math.max(14, Math.min(100, Math.round(((score - floor) / (maxScore - floor)) * 100)));
+  }
+  return Math.max(8, Math.min(100, Math.round((score / maxScore) * 100)));
+}
+
 function bestPerProduct(group) {
   const byProduct = new Map();
   for (const record of group) {
@@ -159,113 +217,190 @@ function buildGroups(snapshot) {
   for (const sourceId of Object.keys(CATEGORY_ORDER)) {
     for (const category of CATEGORY_ORDER[sourceId] || []) {
       const group = groups.get(`${sourceId}:${category}`);
-      if (group?.length) out.push({ sourceId, category, group, products: bestPerProduct(group) });
+      if (group?.length) {
+        const sortedAll = [...group].sort((a, b) => b.score - a.score || a.rank - b.rank);
+        const products = bestPerProduct(sortedAll);
+        const launcherProducts = products.filter(({ family }) => LAUNCHER_PRODUCTS.includes(family));
+        out.push({
+          id: `${sourceId}:${category}`,
+          sourceId,
+          category,
+          group: sortedAll,
+          products,
+          launcherProducts,
+        });
+      }
     }
   }
   return out;
 }
 
-function whoHtml(family, record) {
-  const exact = record.modelExactName && record.modelExactName !== family
-    ? `<em>${esc(record.modelExactName)}</em>`
-    : '';
-  return `<span class="bm-who"><strong>${esc(family)}</strong>${exact}</span>`;
+function brandDot(family) {
+  const color = BRAND_TONE[family] || '#64748B';
+  return `<span class="bm-dot" style="background:${color}" aria-hidden="true"></span>`;
 }
 
-function leaderCard({ sourceId, category, products }, { source, lang, labels }) {
-  const label = CATEGORY_LABEL[sourceId]?.[category]?.[lang] || category;
-  const [first, ...rest] = products;
-  const leaderScore = first.record.score;
-  const runnerRows = rest.slice(0, 2).map(({ family, record }, index) => {
-    const rank = index + 2;
-    const delta = fmtDelta(leaderScore, record);
-    return `<li class="bm-runner">
-                  <span class="bm-medal is-${rank}" aria-label="rank ${rank}">${rank}</span>
-                  ${whoHtml(family, record)}
-                  ${delta ? `<span class="bm-delta" title="${esc(labels.gapToTop)}">${esc(delta)}</span>` : '<span class="bm-delta" aria-hidden="true"></span>'}
-                  <span class="bm-val">${esc(fmtScore(record))}</span>
-                </li>`;
-  }).join('\n                ');
-  return `<article class="bm-card">
-              <header class="bm-card-head">
-                <p class="bm-card-src">${esc(source?.name || sourceId)}</p>
-                <h3>${esc(label)}</h3>
-                <span class="bm-chip">${esc(first.record.unit)}</span>
-              </header>
-              <div class="bm-champ">
-                <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                ${whoHtml(first.family, first.record)}
-                <span class="bm-champ-score">${esc(fmtScore(first.record))}</span>
+function statusStripHtml(snapshot, lang, labels) {
+  const freshSources = snapshot.sources.filter((source) => source.status === 'fresh').length;
+  const pills = snapshot.sources.map((source) => {
+    const isFresh = source.status === 'fresh';
+    const pub = source.latestPublishedAt ? ` · ${source.latestPublishedAt}` : '';
+    return `<a class="bm-src-pill ${isFresh ? 'is-fresh' : 'is-stale'}" href="${esc(source.sourceUrl)}" target="_blank" rel="noopener noreferrer">
+              <i class="bm-src-dot" aria-hidden="true"></i>
+              <strong>${esc(source.name)}</strong>
+              <span>${isFresh ? labels.fresh : labels.stale}${esc(pub)}</span>
+            </a>`;
+  }).join('\n            ');
+
+  return `<div class="bm-status-bar">
+            <div class="bm-status-top">
+              <p class="benchmark-updated"><strong>${esc(labels.updated)}:</strong> ${esc(formatDate(snapshot.retrievedAt, lang))} · ${freshSources}/${snapshot.sources.length} ${esc(labels.sourcesUnit)} · ${snapshot.records.length.toLocaleString('en-US')} ${esc(labels.recordsUnit)}</p>
+              <span class="bm-schedule-badge">${esc(labels.schedule)}</span>
+            </div>
+            <div class="bm-src-pills">
+              ${pills}
+            </div>
+          </div>`;
+}
+
+function leaderboardHtml(groups, sourceById, lang, labels) {
+  const active = groups[0];
+  if (!active) return '';
+  const source = sourceById.get(active.sourceId);
+  const rows = active.launcherProducts.length >= 4 ? active.launcherProducts : active.products.slice(0, 15);
+  const scores = rows.map((item) => item.record.score);
+  const maxScore = Math.max(...scores);
+  const minScore = Math.min(...scores);
+  const activeLabel = CATEGORY_LABEL[active.sourceId]?.[active.category]?.[lang] || active.category;
+
+  const tabsHtml = groups.map((group, idx) => {
+    const src = sourceById.get(group.sourceId);
+    const short = MATRIX_SHORT[group.sourceId]?.[group.category]?.[lang] || group.category;
+    return `<button type="button" class="bm-cat-pill${idx === 0 ? ' is-active' : ''}" data-bm-cat="${esc(group.id)}" aria-pressed="${idx === 0 ? 'true' : 'false'}">
+              <span class="bm-cat-src">${esc(src?.name || group.sourceId)}</span>
+              <span>${esc(short)}</span>
+            </button>`;
+  }).join('\n            ');
+
+  const bodyRows = rows.map(({ family, record }, index) => {
+    const rank = index + 1;
+    const pct = barPercent(record.score, minScore, maxScore, record.unit);
+    const delta = fmtDelta(maxScore, record);
+    const metaBits = [];
+    if (record.confidenceInterval) metaBits.push(`±${record.confidenceInterval}`);
+    if (record.sampleSize) metaBits.push(`${Number(record.sampleSize).toLocaleString('en-US')} ${labels.votes}`);
+    if (!metaBits.length && record.publishedAt) metaBits.push(record.publishedAt);
+    const globalRank = record.rank !== rank ? `<span class="bm-global-rank" title="Global rank">#${record.rank}</span>` : '';
+    return `<tr class="bm-lb-row${rank <= 3 ? ` is-top-${rank}` : ''}">
+              <td class="bm-lb-rank"><span class="bm-medal${rank <= 3 ? ` is-${rank}` : ' is-plain'}">${rank}</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title">${brandDot(family)}<strong>${esc(displayProduct(family, lang))}</strong>${globalRank}</div>
+                <div class="bm-lb-exact">${esc(record.modelExactName)}</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">${esc(fmtScore(record))}</strong>
+                  <span class="bm-lb-unit">${esc(record.unit)}</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+              </td>
+              <td class="bm-lb-delta">${esc(delta)}</td>
+              <td class="bm-lb-meta">${esc(metaBits.join(' · ') || '—')}</td>
+            </tr>`;
+  }).join('\n            ');
+
+  return `<section class="bm-board-sec" id="leaderboard" aria-labelledby="bm-board-title">
+            <div class="bm-sec-head">
+              <div>
+                <h2 id="bm-board-title">${esc(labels.boardTitle)}</h2>
+                <p class="bm-strip-note">${esc(labels.boardSub)}</p>
               </div>
-              <ol class="bm-runners">
-                ${runnerRows}
-              </ol>
-            </article>`;
+              <a class="bm-source-link" href="${esc(source?.sourceUrl || '#')}" target="_blank" rel="noopener noreferrer">${esc(labels.openSource)} ↗</a>
+            </div>
+            <div class="bm-cat-bar" role="tablist" aria-label="${esc(labels.boardTitle)}">
+              ${tabsHtml}
+            </div>
+            <div class="bm-board-card">
+              <div class="bm-board-meta">
+                <div>
+                  <h3>${esc(source?.name || active.sourceId)} · ${esc(activeLabel)}</h3>
+                  <p>${esc(source?.disclaimer?.[lang] || '')}</p>
+                </div>
+                <span class="bm-chip">${esc(rows[0]?.record.unit || '')}</span>
+              </div>
+              <div class="bm-matrix-wrap">
+                <table class="bm-lb-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">${esc(labels.rankCol)}</th>
+                      <th scope="col">${esc(labels.modelCol)}</th>
+                      <th scope="col">${esc(labels.scoreCol)}</th>
+                      <th scope="col">${esc(labels.gapCol)}</th>
+                      <th scope="col">${esc(labels.votesCol)}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${bodyRows}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>`;
 }
 
-/**
- * Cross-test podium matrix: one row per model family that reached a top-3
- * spot, one column per test. Rows are sorted by gold, then silver, then bronze.
- */
-/**
- * Dense score table: every family × every test, with the actual number rather
- * than a rank badge. The podium matrix shows who won; this shows how far apart
- * they actually are, which is the question people bring to a leaderboard page.
- * Cells keep each column's own unit and highlight that column's best score.
- */
 function scoreTableHtml(groups, { sourceById, lang, labels }) {
-  const tests = groups.map(({ sourceId, category, products }) => {
+  const tests = groups.map(({ id, sourceId, category, products }) => {
     const source = sourceById.get(sourceId);
+    const rankedFamilies = products.filter(({ family }) => LAUNCHER_PRODUCTS.includes(family));
+    const top3Scores = rankedFamilies.slice(0, 3).map(({ record }) => record.score);
     return {
+      id,
+      sourceId,
+      sourceName: source?.name || sourceId,
       short: MATRIX_SHORT[sourceId]?.[category]?.[lang] || category,
       full: `${source?.name || sourceId} · ${CATEGORY_LABEL[sourceId]?.[category]?.[lang] || category}`,
       unit: products[0]?.record.unit || '',
-      best: products[0]?.record.score ?? 0,
+      best: top3Scores[0] ?? 0,
+      second: top3Scores[1] ?? -Infinity,
+      third: top3Scores[2] ?? -Infinity,
       scores: new Map(products.map(({ family, record }) => [family, record])),
     };
   });
-  // Sort rows by number of columns where the family holds the top score, then
-  // by how many tests it appears in at all, then alphabetically.
-  //
-  // The raw snapshot has 100+ exact configurations, which would bury the
-  // comparison. Keep a row when it is either a product people recognise (the
-  // nine mapped families) or a configuration that actually reached a podium —
-  // the same population as the podium matrix, plus the mapped products that
-  // never podiumed so their scores stay visible.
-  const knownProducts = new Set(MODEL_ALIASES.map((alias) => alias.product));
-  const families = [...new Set(groups.flatMap(({ products }) => products.map(({ family }) => family)))];
-  const rows = families.map((family) => ({
-    family,
-    wins: tests.filter((test) => {
-      const record = test.scores.get(family);
-      return record && record.score === test.best;
-    }).length,
-    podium: tests.some((test) => {
-      const record = test.scores.get(family);
-      return record && record.rank <= 3;
-    }),
-    present: tests.filter((test) => test.scores.has(family)).length,
-  }))
-    .filter((row) => row.podium || knownProducts.has(row.family))
-    .sort((a, b) => b.wins - a.wins || b.present - a.present || a.family.localeCompare(b.family));
+
+  const rows = LAUNCHER_PRODUCTS.map((family) => {
+    const arenaText = tests.find((t) => t.id === 'arena:text')?.scores.get(family)?.score ?? -1;
+    const wins = tests.filter((t) => {
+      const r = t.scores.get(family);
+      return r && r.score === t.best;
+    }).length;
+    const present = tests.filter((t) => t.scores.has(family)).length;
+    return { family, arenaText, wins, present };
+  }).sort((a, b) => b.arenaText - a.arenaText || b.wins - a.wins || b.present - a.present);
 
   const headCells = tests.map((test) => (
-    `<th scope="col" title="${esc(test.full)}">${esc(test.short)}${test.unit ? `<span class="bm-score-unit">${esc(test.unit)}</span>` : ''}</th>`
+    `<th scope="col" data-sort-col="${esc(test.id)}" title="${esc(test.full)}"><span class="bm-th-src">${esc(test.sourceName)}</span>${esc(test.short)}${test.unit ? `<span class="bm-score-unit">${esc(test.unit)}</span>` : ''}</th>`
   )).join('');
+
   const bodyRows = rows.map(({ family, wins, present }) => {
     const cells = tests.map((test) => {
       const record = test.scores.get(family);
       if (!record) return '<td class="bm-score-empty" aria-label="-">·</td>';
-      const isBest = record.score === test.best;
-      return `<td class="bm-score-cell${isBest ? ' is-best' : ''}"><span>${esc(fmtScore(record))}</span><em>#${esc(String(record.rank))}</em></td>`;
+      let tier = '';
+      if (record.score === test.best) tier = ' is-best is-tier-1';
+      else if (record.score >= test.second) tier = ' is-tier-2';
+      else if (record.score >= test.third) tier = ' is-tier-3';
+      return `<td class="bm-score-cell${tier}" title="${esc(record.modelExactName)}"><span>${esc(fmtScore(record))}</span><em>#${esc(String(record.rank))}</em></td>`;
     }).join('');
     return `<tr>
-              <th scope="row" class="bm-score-family"><strong>${esc(family)}</strong><span class="bm-score-count">${present}/${tests.length}</span>${wins ? `<span class="bm-score-wins">${wins}×</span>` : ''}</th>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head">${brandDot(family)}<strong>${esc(displayProduct(family, lang))}</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">${present}/${tests.length}</span>${wins ? `<span class="bm-score-wins">${wins} ${esc(labels.winsUnit)}</span>` : ''}</div>
+              </th>
               ${cells}
             </tr>`;
   }).join('\n            ');
 
-  return `<section class="bm-score-sec" aria-labelledby="bm-score-title">
+  return `<section class="bm-score-sec" id="scorecard" aria-labelledby="bm-score-title">
             <h2 id="bm-score-title">${esc(labels.scoreTitle)}</h2>
             <p class="bm-strip-note">${esc(labels.scoreNote)}</p>
             <div class="bm-matrix-wrap" role="region" aria-label="${esc(labels.scoreTitle)}" tabindex="0">
@@ -273,7 +408,7 @@ function scoreTableHtml(groups, { sourceById, lang, labels }) {
                 <caption class="visually-hidden">${esc(labels.scoreTitle)}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">${esc(labels.matrixFamilyCol)}</th>
+                    <th scope="col">${esc(labels.familyCol)}</th>
                     ${headCells}
                   </tr>
                 </thead>
@@ -285,86 +420,37 @@ function scoreTableHtml(groups, { sourceById, lang, labels }) {
           </section>`;
 }
 
-function matrixHtml(groups, { sourceById, lang, labels }) {
-  const tests = groups.map(({ sourceId, category, products }) => {
-    const source = sourceById.get(sourceId);
-    const fullLabel = `${source?.name || sourceId} · ${CATEGORY_LABEL[sourceId]?.[category]?.[lang] || category}`;
-    return {
-      short: MATRIX_SHORT[sourceId]?.[category]?.[lang] || category,
-      full: fullLabel,
-      top3: new Map(products.slice(0, 3).map(({ family }, index) => [family, index + 1])),
-    };
-  });
-
-  const tally = new Map();
-  for (const test of tests) {
-    for (const [family, rank] of test.top3) {
-      if (!tally.has(family)) tally.set(family, [0, 0, 0]);
-      tally.get(family)[rank - 1] += 1;
-    }
-  }
-  const rows = [...tally.entries()].sort((a, b) =>
-    b[1][0] - a[1][0] || b[1][1] - a[1][1] || b[1][2] - a[1][2] || a[0].localeCompare(b[0]));
-
-  const headCells = tests.map(({ short, full }) =>
-    `<th scope="col" title="${esc(full)}">${esc(short)}</th>`).join('');
-
-  const bodyRows = rows.map(([family, counts]) => {
-    const tallyBits = [['g', counts[0]], ['s', counts[1]], ['b', counts[2]]]
-      .filter(([, count]) => count > 0)
-      .map(([cls, count]) => `<i class="${cls}"></i>${count}`)
-      .join(' ');
-    const cells = tests.map(({ top3 }) => {
-      const rank = top3.get(family);
-      return rank
-        ? `<td class="bm-mx-cell is-${rank}"><span aria-label="rank ${rank}">${rank}</span></td>`
-        : '<td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>';
-    }).join('');
-    return `<tr>
-              <th scope="row" class="bm-mx-family"><strong>${esc(family)}</strong><span class="bm-tally">${tallyBits}</span></th>
-              ${cells}
-            </tr>`;
-  }).join('\n            ');
-
-  return `<section class="bm-matrix-sec" aria-labelledby="bm-matrix-title">
-            <h2 id="bm-matrix-title">${esc(labels.matrixTitle)}</h2>
-            <p class="bm-strip-note">${esc(labels.matrixNote)}</p>
-            <div class="bm-matrix-wrap" role="region" aria-label="${esc(labels.matrixTitle)}" tabindex="0">
-              <table class="bm-matrix">
-                <thead>
-                  <tr>
-                    <th scope="col">${esc(labels.matrixFamilyCol)}</th>
-                    ${headCells}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${bodyRows}
-                </tbody>
-              </table>
-            </div>
-          </section>`;
-}
-
-function barList(products, { limit = 8, votesLabel } = {}) {
-  const max = products[0]?.record.score || 1;
-  return `<ol class="bm-bars">
-            ${products.slice(0, limit).map(({ family, record }, index) => {
-              const rank = index + 1;
-              const width = Math.max(4, Math.round((record.score / max) * 100));
-              const delta = fmtDelta(max, record);
-              const votes = record.sampleSize
-                ? `<span class="bm-votes">${Number(record.sampleSize).toLocaleString('en-US')} ${votesLabel}</span>`
-                : '';
-              return `<li class="bm-row${rank === 1 ? ' is-leader' : ''}">
-                  <div class="bm-row-head">
-                    <span class="bm-rank${rank <= 3 ? ` is-${rank}` : ''}" aria-label="rank ${rank}">${rank}</span>
-                    ${whoHtml(family, record)}
-                    <span class="bm-val">${esc(fmtScore(record))}${delta ? `<span class="bm-delta">${esc(delta)}</span>` : ''}${votes}</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:${width}%"></i></div>
+function leaderCard(group, { source, lang, labels }) {
+  const { id, sourceId, category, launcherProducts, products } = group;
+  const list = launcherProducts.length >= 3 ? launcherProducts : products;
+  const label = CATEGORY_LABEL[sourceId]?.[category]?.[lang] || category;
+  const [first, ...rest] = list;
+  const leaderScore = first.record.score;
+  const runnerRows = rest.slice(0, 2).map(({ family, record }, index) => {
+    const rank = index + 2;
+    const delta = fmtDelta(leaderScore, record);
+    return `<li class="bm-runner">
+                  <span class="bm-medal is-${rank}" aria-label="rank ${rank}">${rank}</span>
+                  <span class="bm-who"><strong>${esc(displayProduct(family, lang))}</strong><em>${esc(record.modelExactName)}</em></span>
+                  <span class="bm-delta" title="${esc(labels.gapToTop)}">${esc(delta)}</span>
+                  <span class="bm-val">${esc(fmtScore(record))}</span>
                 </li>`;
-            }).join('\n            ')}
-          </ol>`;
+  }).join('\n                ');
+  return `<article class="bm-card" data-jump-cat="${esc(id)}">
+              <header class="bm-card-head">
+                <p class="bm-card-src">${esc(source?.name || sourceId)}</p>
+                <h3>${esc(label)}</h3>
+                <span class="bm-chip">${esc(first.record.unit)}</span>
+              </header>
+              <div class="bm-champ">
+                <span class="bm-medal is-1" aria-label="rank 1">1</span>
+                <span class="bm-who"><strong>${esc(displayProduct(first.family, lang))}</strong><em>${esc(first.record.modelExactName)}</em></span>
+                <span class="bm-champ-score">${esc(fmtScore(first.record))}</span>
+              </div>
+              <ol class="bm-runners">
+                ${runnerRows}
+              </ol>
+            </article>`;
 }
 
 function render(snapshot, lang) {
@@ -375,72 +461,42 @@ function render(snapshot, lang) {
     return `${START}<p class="benchmark-empty">${lang === 'zh' ? '暂无可展示的成绩。' : 'No displayable results in this snapshot yet.'}</p>${END}`;
   }
 
-  const freshSources = snapshot.sources.filter((source) => source.status === 'fresh').length;
-
   const leaderCards = groups.map((group) => leaderCard(group, {
     source: sourceById.get(group.sourceId),
     lang,
     labels,
   })).join('\n            ');
 
-  const detailSections = [...new Set(groups.map(({ sourceId }) => sourceId))].map((sourceId) => {
-    const source = sourceById.get(sourceId);
-    const sourceGroups = groups.filter(({ sourceId: id }) => id === sourceId);
-    const totalFamilies = new Set(sourceGroups.flatMap(({ group }) => group.map((record) => record.product || record.modelExactName))).size;
-    return `<section class="bm-source" id="${esc(sourceId)}">
-              <header class="bm-source-head">
-                <div>
-                  <h2>${esc(source?.name || sourceId)}</h2>
-                  <p class="bm-source-meta">${totalFamilies} ${labels.families} · ${esc(formatDate(snapshot.retrievedAt, lang))}</p>
-                </div>
-                <a href="${esc(source?.sourceUrl || sourceGroups[0].group[0].sourceUrl)}" target="_blank" rel="noopener noreferrer">${labels.source}</a>
-              </header>
-              <p class="bm-disclaimer">${esc(source?.disclaimer?.[lang] || '')}</p>
-              <div class="bm-source-body">
-              ${sourceGroups.map(({ category, products }) => {
-                const label = CATEGORY_LABEL[sourceId]?.[category]?.[lang] || category;
-                return `<article class="bm-block">
-                          <h3>${esc(label)}</h3>
-                          ${barList(products, { votesLabel: labels.votes })}
-                        </article>`;
-              }).join('\n              ')}
-              </div>
-            </section>`;
-  }).join('\n            ');
-
   const warnings = snapshot.refreshWarnings?.length
-    ? `<p class="benchmark-warning">${lang === 'zh' ? '抓取提示' : 'Refresh notes'}: ${esc(snapshot.refreshWarnings.join(' | '))}</p>`
+    ? `<p class="benchmark-warning">${esc(labels.warningLabel)}: ${esc(snapshot.refreshWarnings.join(' | '))}</p>`
     : '';
 
   return `${START}
-          <div class="bm-strip">
-            <p class="benchmark-updated">${labels.updated}: ${esc(formatDate(snapshot.retrievedAt, lang))} · ${freshSources} ${labels.sources} · ${snapshot.records.length} ${labels.records}</p>
-            <p class="bm-strip-note">${esc(labels.leadersNote)}</p>
-          </div>
+          ${statusStripHtml(snapshot, lang, labels)}
+          ${leaderboardHtml(groups, sourceById, lang, labels)}
+          ${scoreTableHtml(groups, { sourceById, lang, labels })}
           <section class="bm-leaders" aria-labelledby="bm-leaders-title">
             <h2 id="bm-leaders-title">${esc(labels.leadersTitle)}</h2>
-            <p class="bm-legend">${esc(labels.legend)}</p>
+            <p class="bm-strip-note">${esc(labels.leadersNote)}</p>
             <div class="bm-grid">
               ${leaderCards}
             </div>
-          </section>
-          ${scoreTableHtml(groups, { sourceById, lang, labels })}
-          ${matrixHtml(groups, { sourceById, lang, labels })}
-          <section class="bm-details" aria-labelledby="bm-details-title">
-            <h2 id="bm-details-title">${esc(labels.detailTitle)}</h2>
-            <p class="bm-strip-note">${esc(labels.detailNote)}</p>
-            ${detailSections}
           </section>
           ${warnings}
           ${END}`;
 }
 
 async function updatePage(path, snapshot, lang) {
-  const html = await readFile(path, 'utf8');
+  let html = await readFile(path, 'utf8');
   const replacement = render(snapshot, lang);
   const pattern = new RegExp(`${START}[\\s\\S]*?${END}`);
   if (!pattern.test(html)) throw new Error(`Static benchmark markers missing in ${path}`);
-  await writeFile(path, html.replace(pattern, replacement), 'utf8');
+  html = html.replace(pattern, replacement);
+  const isoDate = String(snapshot.retrievedAt || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    html = html.replace(/"dateModified":\s*"\d{4}-\d{2}-\d{2}"/, `"dateModified": "${isoDate}"`);
+  }
+  await writeFile(path, html, 'utf8');
 }
 
 export async function renderBenchmarkPages() {

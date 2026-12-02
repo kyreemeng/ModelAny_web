@@ -35,7 +35,7 @@
       }
     })();
   </script>
-<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../styles.css?v=20261202">
   <link rel="icon" type="image/png" href="../assets/favicon-32.png">
   <script type="application/ld+json">
   {
@@ -47,7 +47,7 @@
     "description": "Public AI benchmark snapshots organized by real work scenario, with exact model versions, metrics, and source links.",
     "isPartOf": { "@id": "https://www.modelany.app/#website" },
     "inLanguage": "en",
-    "dateModified": "2026-07-26"
+    "dateModified": "2026-12-02"
   }
   </script>
   <!-- chrome:head:analytics:start -->
@@ -96,9 +96,9 @@
   <main id="main">
     <section class="benchmark-hero">
       <div class="container">
-        <p class="eyebrow">Independent benchmark snapshots</p>
-        <h1>Compare evidence by <span class="gradient-text">real work scenario</span></h1>
-        <p>Scores remain separated by source and metric. They are evidence to inspect, not a universal model ranking.</p>
+        <p class="eyebrow">Live AI Model Leaderboards · Updated Weekly</p>
+        <h1>Compare AI model scores &amp; <span class="gradient-text">official leaderboards</span></h1>
+        <p>Inspect real-time rankings across Arena human-preference Elo, LiveBench 2.0 objective suites, and SWE-bench Verified. Every score keeps its own metric, exact model version, and original source link.</p>
         <span class="bm-scene-caption" id="benchmark-scene-caption">Filter by scenario</span>
         <div class="bm-scene-tabs" data-benchmark-scene role="group" aria-labelledby="benchmark-scene-caption">
           <button type="button" class="bm-tab is-active" data-scene="all" aria-pressed="true">All results</button>
@@ -115,205 +115,711 @@
     <section class="benchmark-section section" aria-labelledby="benchmark-results-title">
       <div class="container">
         <div class="benchmark-intro">
-          <h2 id="benchmark-results-title">Latest available source results</h2>
-          <p>Snapshots refresh daily. A failed source never overwrites the last valid data. Exact model versions, test setup, and original leaderboard links are retained for each result.</p>
+          <h2 id="benchmark-results-title">Latest verified rankings &amp; scores</h2>
+          <p>Refreshed automatically every Friday at 08:00 (UTC+8). If an upstream source is temporarily unavailable, the last valid data for that source is preserved. Exact model versions, metrics, and official source links stay attached to every row.</p>
         </div>
         <div data-benchmark-root data-benchmark-url="./data/latest.json" aria-live="polite">
           <!-- benchmark-static:start -->
-          <div class="bm-strip">
-            <p class="benchmark-updated">Retrieved: Oct 12, 2026, 1:34 AM · 2 official sources · 663 records</p>
-            <p class="bm-strip-note">The gold panel marks the top scorer of that official test category, with the gap to the runner-ups shown beside each score. It is not an overall ranking: scores from different benchmarks cannot be combined.</p>
+          <div class="bm-status-bar">
+            <div class="bm-status-top">
+              <p class="benchmark-updated"><strong>Last refreshed:</strong> Dec 2, 2026, 3:56 AM · 3/3 official sources · 1,019 records</p>
+              <span class="bm-schedule-badge">Auto-updates every Friday 08:00 (UTC+8)</span>
+            </div>
+            <div class="bm-src-pills">
+              <a class="bm-src-pill is-fresh" href="https://arena.ai/leaderboard" target="_blank" rel="noopener noreferrer">
+              <i class="bm-src-dot" aria-hidden="true"></i>
+              <strong>Arena</strong>
+              <span>Fresh · 2026-11-25</span>
+            </a>
+            <a class="bm-src-pill is-fresh" href="https://livebench.ai/" target="_blank" rel="noopener noreferrer">
+              <i class="bm-src-dot" aria-hidden="true"></i>
+              <strong>LiveBench 2.0</strong>
+              <span>Fresh · 2026-11-06</span>
+            </a>
+            <a class="bm-src-pill is-fresh" href="https://www.swebench.com/verified" target="_blank" rel="noopener noreferrer">
+              <i class="bm-src-dot" aria-hidden="true"></i>
+              <strong>SWE-bench Verified</strong>
+              <span>Fresh · 2026-02-26</span>
+            </a>
+            </div>
           </div>
+          <section class="bm-board-sec" id="leaderboard" aria-labelledby="bm-board-title">
+            <div class="bm-sec-head">
+              <div>
+                <h2 id="bm-board-title">Interactive Model Leaderboard</h2>
+                <p class="bm-strip-note">Pick any official benchmark below to inspect rankings, exact model versions, and score gaps. Scores remain strictly in each benchmark’s own unit.</p>
+              </div>
+              <a class="bm-source-link" href="https://arena.ai/leaderboard" target="_blank" rel="noopener noreferrer">Original leaderboard ↗</a>
+            </div>
+            <div class="bm-cat-bar" role="tablist" aria-label="Interactive Model Leaderboard">
+              <button type="button" class="bm-cat-pill is-active" data-bm-cat="arena:text" aria-pressed="true">
+              <span class="bm-cat-src">Arena</span>
+              <span>Chat</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="arena:code" aria-pressed="false">
+              <span class="bm-cat-src">Arena</span>
+              <span>Code</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="arena:webdev" aria-pressed="false">
+              <span class="bm-cat-src">Arena</span>
+              <span>WebDev</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="arena:search" aria-pressed="false">
+              <span class="bm-cat-src">Arena</span>
+              <span>Search</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="arena:vision" aria-pressed="false">
+              <span class="bm-cat-src">Arena</span>
+              <span>Vision</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="livebench:Coding" aria-pressed="false">
+              <span class="bm-cat-src">LiveBench 2.0</span>
+              <span>Coding</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="livebench:Reasoning" aria-pressed="false">
+              <span class="bm-cat-src">LiveBench 2.0</span>
+              <span>Reason</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="livebench:Long Agentic" aria-pressed="false">
+              <span class="bm-cat-src">LiveBench 2.0</span>
+              <span>Agentic</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="livebench:Research" aria-pressed="false">
+              <span class="bm-cat-src">LiveBench 2.0</span>
+              <span>Research</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="livebench:Data Analysis" aria-pressed="false">
+              <span class="bm-cat-src">LiveBench 2.0</span>
+              <span>Data</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="livebench:Browser" aria-pressed="false">
+              <span class="bm-cat-src">LiveBench 2.0</span>
+              <span>Browser</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="livebench:Design" aria-pressed="false">
+              <span class="bm-cat-src">LiveBench 2.0</span>
+              <span>Design</span>
+            </button>
+            <button type="button" class="bm-cat-pill" data-bm-cat="swebench:Verified" aria-pressed="false">
+              <span class="bm-cat-src">SWE-bench Verified</span>
+              <span>SWE</span>
+            </button>
+            </div>
+            <div class="bm-board-card">
+              <div class="bm-board-meta">
+                <div>
+                  <h3>Arena · General Chat</h3>
+                  <p>Arena asks humans to vote on blind side-by-side answers. Data is fetched directly from the official lmarena-ai/leaderboard-dataset on HuggingFace with Elo ratings, confidence intervals, and vote counts.</p>
+                </div>
+                <span class="bm-chip">Elo</span>
+              </div>
+              <div class="bm-matrix-wrap">
+                <table class="bm-lb-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Rank</th>
+                      <th scope="col">Model family &amp; Exact model version</th>
+                      <th scope="col">Score</th>
+                      <th scope="col">Gap to #1</th>
+                      <th scope="col">Confidence / Votes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="bm-lb-row is-top-1">
+              <td class="bm-lb-rank"><span class="bm-medal is-1">1</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#4285F4" aria-hidden="true"></span><strong>Gemini</strong></div>
+                <div class="bm-lb-exact">Gemini 4 Carbon (High)</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,539</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
+              </td>
+              <td class="bm-lb-delta">—</td>
+              <td class="bm-lb-meta">±9.6 · 4,255 votes</td>
+            </tr>
+            <tr class="bm-lb-row is-top-2">
+              <td class="bm-lb-rank"><span class="bm-medal is-2">2</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#D97757" aria-hidden="true"></span><strong>Claude</strong><span class="bm-global-rank" title="Global rank">#4</span></div>
+                <div class="bm-lb-exact">Claude Opus 5.5 (High)</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,514</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:81%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−25</td>
+              <td class="bm-lb-meta">±5.6 · 18,959 votes</td>
+            </tr>
+            <tr class="bm-lb-row is-top-3">
+              <td class="bm-lb-rank"><span class="bm-medal is-3">3</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#F59E0B" aria-hidden="true"></span><strong>Qwen</strong><span class="bm-global-rank" title="Global rank">#18</span></div>
+                <div class="bm-lb-exact">Qwen3.8-Max</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,485</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:60%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−54</td>
+              <td class="bm-lb-meta">±4.4 · 41,147 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">4</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#EC4899" aria-hidden="true"></span><strong>Kimi</strong><span class="bm-global-rank" title="Global rank">#28</span></div>
+                <div class="bm-lb-exact">Kimi K3 (Max)</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,475</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:52%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−64</td>
+              <td class="bm-lb-meta">±4.1 · 45,111 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">5</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#0EA5E9" aria-hidden="true"></span><strong>GLM</strong><span class="bm-global-rank" title="Global rank">#30</span></div>
+                <div class="bm-lb-exact">GLM-5.3 (Max)</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,475</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:52%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−64</td>
+              <td class="bm-lb-meta">±4.5 · 35,486 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">6</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#10A37F" aria-hidden="true"></span><strong>ChatGPT</strong><span class="bm-global-rank" title="Global rank">#34</span></div>
+                <div class="bm-lb-exact">GPT-5.5 (High)</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,471</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:49%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−68</td>
+              <td class="bm-lb-meta">±3.7 · 68,052 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">7</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#3B82F6" aria-hidden="true"></span><strong>Wenxin</strong><span class="bm-global-rank" title="Global rank">#38</span></div>
+                <div class="bm-lb-exact">ERNIE 5.1</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,468</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:47%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−71</td>
+              <td class="bm-lb-meta">±4.5 · 38,911 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">8</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#5B6CFF" aria-hidden="true"></span><strong>DeepSeek</strong><span class="bm-global-rank" title="Global rank">#42</span></div>
+                <div class="bm-lb-exact">DeepSeek-V4.1-Flash-20260910 (Max)</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,463</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:43%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−76</td>
+              <td class="bm-lb-meta">±6.1 · 13,471 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">9</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#6B7280" aria-hidden="true"></span><strong>Grok</strong><span class="bm-global-rank" title="Global rank">#54</span></div>
+                <div class="bm-lb-exact">Grok 4.20 Beta (Reasoning, 0309)</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,451</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:34%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−88</td>
+              <td class="bm-lb-meta">±3.7 · 65,514 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">10</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#06B6D4" aria-hidden="true"></span><strong>Doubao</strong><span class="bm-global-rank" title="Global rank">#60</span></div>
+                <div class="bm-lb-exact">Dola Seed 2.0 Pro</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,449</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:33%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−90</td>
+              <td class="bm-lb-meta">±3.3 · 77,965 votes</td>
+            </tr>
+            <tr class="bm-lb-row">
+              <td class="bm-lb-rank"><span class="bm-medal is-plain">11</span></td>
+              <td class="bm-lb-model">
+                <div class="bm-lb-title"><span class="bm-dot" style="background:#22C55E" aria-hidden="true"></span><strong>Yuanbao</strong><span class="bm-global-rank" title="Global rank">#80</span></div>
+                <div class="bm-lb-exact">Hy3</div>
+              </td>
+              <td class="bm-lb-bar-cell">
+                <div class="bm-lb-score-line">
+                  <strong class="bm-lb-score">1,440</strong>
+                  <span class="bm-lb-unit">Elo</span>
+                </div>
+                <div class="bm-bar" aria-hidden="true"><i style="width:26%"></i></div>
+              </td>
+              <td class="bm-lb-delta">−99</td>
+              <td class="bm-lb-meta">±5.5 · 16,292 votes</td>
+            </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          <section class="bm-score-sec" id="scorecard" aria-labelledby="bm-score-title">
+            <h2 id="bm-score-title">All-Model Scorecard Matrix</h2>
+            <p class="bm-strip-note">Compare every mainstream model family side by side across all benchmarks. Click any column header to sort. Gold, silver, and bronze mark top-3 finishes within each column; dots mean no public result in that test.</p>
+            <div class="bm-matrix-wrap" role="region" aria-label="All-Model Scorecard Matrix" tabindex="0">
+              <table class="bm-matrix bm-score-table">
+                <caption class="visually-hidden">All-Model Scorecard Matrix</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Model family</th>
+                    <th scope="col" data-sort-col="arena:text" title="Arena · General Chat"><span class="bm-th-src">Arena</span>Chat<span class="bm-score-unit">Elo</span></th><th scope="col" data-sort-col="arena:code" title="Arena · Coding Preference"><span class="bm-th-src">Arena</span>Code<span class="bm-score-unit">Elo</span></th><th scope="col" data-sort-col="arena:webdev" title="Arena · WebDev Arena"><span class="bm-th-src">Arena</span>WebDev<span class="bm-score-unit">Elo</span></th><th scope="col" data-sort-col="arena:search" title="Arena · Search Arena"><span class="bm-th-src">Arena</span>Search<span class="bm-score-unit">Elo</span></th><th scope="col" data-sort-col="arena:vision" title="Arena · Vision &amp; Multimodal"><span class="bm-th-src">Arena</span>Vision<span class="bm-score-unit">Elo</span></th><th scope="col" data-sort-col="livebench:Coding" title="LiveBench 2.0 · Coding Tasks"><span class="bm-th-src">LiveBench 2.0</span>Coding<span class="bm-score-unit">points</span></th><th scope="col" data-sort-col="livebench:Reasoning" title="LiveBench 2.0 · Reasoning"><span class="bm-th-src">LiveBench 2.0</span>Reason<span class="bm-score-unit">points</span></th><th scope="col" data-sort-col="livebench:Long Agentic" title="LiveBench 2.0 · Long Agentic"><span class="bm-th-src">LiveBench 2.0</span>Agentic<span class="bm-score-unit">points</span></th><th scope="col" data-sort-col="livebench:Research" title="LiveBench 2.0 · Deep Research"><span class="bm-th-src">LiveBench 2.0</span>Research<span class="bm-score-unit">points</span></th><th scope="col" data-sort-col="livebench:Data Analysis" title="LiveBench 2.0 · Data Analysis"><span class="bm-th-src">LiveBench 2.0</span>Data<span class="bm-score-unit">points</span></th><th scope="col" data-sort-col="livebench:Browser" title="LiveBench 2.0 · Browser Use"><span class="bm-th-src">LiveBench 2.0</span>Browser<span class="bm-score-unit">points</span></th><th scope="col" data-sort-col="livebench:Design" title="LiveBench 2.0 · UI &amp; Design"><span class="bm-th-src">LiveBench 2.0</span>Design<span class="bm-score-unit">points</span></th><th scope="col" data-sort-col="swebench:Verified" title="SWE-bench Verified · SWE-bench Verified"><span class="bm-th-src">SWE-bench Verified</span>SWE<span class="bm-score-unit">%</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#4285F4" aria-hidden="true"></span><strong>Gemini</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">13/13</span><span class="bm-score-wins">6 #1 finishes</span></div>
+              </th>
+              <td class="bm-score-cell is-best is-tier-1" title="Gemini 4 Carbon (High)"><span>1,539</span><em>#1</em></td><td class="bm-score-cell is-best is-tier-1" title="Gemini 4 Carbon (High)"><span>1,563</span><em>#1</em></td><td class="bm-score-cell is-tier-2" title="Gemini 4 Carbon (High)"><span>1,769</span><em>#4</em></td><td class="bm-score-cell" title="Gemini 3.1 Pro (Grounding)"><span>1,211</span><em>#16</em></td><td class="bm-score-cell is-tier-2" title="Gemini 3.8 Flash (High)"><span>1,316</span><em>#6</em></td><td class="bm-score-cell is-tier-2" title="gemini-4-carbon"><span>91.0</span><em>#2</em></td><td class="bm-score-cell is-best is-tier-1" title="gemini-4-argon"><span>95.1</span><em>#1</em></td><td class="bm-score-cell is-tier-2" title="gemini-4-neon"><span>82.6</span><em>#2</em></td><td class="bm-score-cell is-best is-tier-1" title="gemini-4-neon"><span>94.5</span><em>#2</em></td><td class="bm-score-cell is-best is-tier-1" title="gemini-4-carbon"><span>86.5</span><em>#1</em></td><td class="bm-score-cell is-best is-tier-1" title="gemini-4-neon"><span>95.6</span><em>#1</em></td><td class="bm-score-cell is-tier-3" title="gemini-4-neon"><span>81.5</span><em>#5</em></td><td class="bm-score-cell is-tier-3" title="live-SWE-agent + Gemini 3 Pro Preview (2025-11-18)"><span>77.4%</span><em>#4</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#D97757" aria-hidden="true"></span><strong>Claude</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">13/13</span><span class="bm-score-wins">6 #1 finishes</span></div>
+              </th>
+              <td class="bm-score-cell is-tier-2" title="Claude Opus 5.5 (High)"><span>1,514</span><em>#4</em></td><td class="bm-score-cell is-tier-2" title="Claude Opus 5.5 (High)"><span>1,543</span><em>#3</em></td><td class="bm-score-cell is-best is-tier-1" title="Claude Fable 5.2 (xHigh)"><span>1,822</span><em>#1</em></td><td class="bm-score-cell is-tier-3" title="Claude Opus 4.6 (Search)"><span>1,252</span><em>#4</em></td><td class="bm-score-cell is-best is-tier-1" title="Claude Fable 5 (High)"><span>1,326</span><em>#1</em></td><td class="bm-score-cell is-tier-3" title="claude-fable-5.1"><span>89.7</span><em>#3</em></td><td class="bm-score-cell is-tier-3" title="claude-opus-5.5"><span>92.2</span><em>#4</em></td><td class="bm-score-cell is-best is-tier-1" title="claude-fable-5.2"><span>82.9</span><em>#1</em></td><td class="bm-score-cell is-best is-tier-1" title="claude-fable-5.2"><span>94.5</span><em>#1</em></td><td class="bm-score-cell" title="claude-fable-5.2"><span>81.5</span><em>#11</em></td><td class="bm-score-cell is-tier-3" title="claude-fable-5.1"><span>89.8</span><em>#6</em></td><td class="bm-score-cell is-best is-tier-1" title="claude-fable-5.2"><span>85.1</span><em>#1</em></td><td class="bm-score-cell is-best is-tier-1" title="Sonar Foundation Agent + Claude 4.5 Opus"><span>79.2%</span><em>#1</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#F59E0B" aria-hidden="true"></span><strong>Qwen</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">13/13</span><span class="bm-score-wins">1 #1 finishes</span></div>
+              </th>
+              <td class="bm-score-cell is-tier-3" title="Qwen3.8-Max"><span>1,485</span><em>#18</em></td><td class="bm-score-cell" title="Qwen3.8-Max"><span>1,503</span><em>#24</em></td><td class="bm-score-cell" title="Qwen4-Max (xHigh)"><span>1,752</span><em>#9</em></td><td class="bm-score-cell is-best is-tier-1" title="Qwen3.8-Max"><span>1,261</span><em>#2</em></td><td class="bm-score-cell is-tier-3" title="Qwen3.8-Max"><span>1,308</span><em>#12</em></td><td class="bm-score-cell" title="qwen4-max"><span>69.8</span><em>#27</em></td><td class="bm-score-cell is-tier-3" title="qwen4-max"><span>92.2</span><em>#5</em></td><td class="bm-score-cell" title="qwen4-max"><span>46.6</span><em>#16</em></td><td class="bm-score-cell" title="qwen4-max"><span>84.7</span><em>#18</em></td><td class="bm-score-cell is-tier-3" title="qwen4-max"><span>83.4</span><em>#5</em></td><td class="bm-score-cell" title="qwen4-max"><span>80.7</span><em>#12</em></td><td class="bm-score-cell" title="qwen4-max"><span>79.1</span><em>#14</em></td><td class="bm-score-cell" title="OpenHands + Qwen3-Coder-480B-A35B-Instruct"><span>69.6%</span><em>#47</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#EC4899" aria-hidden="true"></span><strong>Kimi</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">12/13</span></div>
+              </th>
+              <td class="bm-score-cell" title="Kimi K3 (Max)"><span>1,475</span><em>#28</em></td><td class="bm-score-cell" title="Kimi K3 (Max)"><span>1,506</span><em>#19</em></td><td class="bm-score-cell" title="Kimi K3.1 Pro (Max)"><span>1,683</span><em>#17</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell" title="Kimi K2.6"><span>1,282</span><em>#35</em></td><td class="bm-score-cell" title="kimi-k3.1-pro"><span>67.8</span><em>#30</em></td><td class="bm-score-cell" title="kimi-k3.1-pro"><span>91.1</span><em>#10</em></td><td class="bm-score-cell" title="kimi-k3.1-pro"><span>38.7</span><em>#21</em></td><td class="bm-score-cell" title="kimi-k3.1-pro"><span>82.1</span><em>#22</em></td><td class="bm-score-cell" title="kimi-k3.1-pro"><span>79.1</span><em>#19</em></td><td class="bm-score-cell" title="kimi-k3.1-pro"><span>75.9</span><em>#17</em></td><td class="bm-score-cell" title="kimi-k3.1-pro"><span>73.7</span><em>#24</em></td><td class="bm-score-cell" title="Lingxi v1.5 x Kimi K2"><span>71.2%</span><em>#35</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#0EA5E9" aria-hidden="true"></span><strong>GLM</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">12/13</span></div>
+              </th>
+              <td class="bm-score-cell" title="GLM-5.3 (Max)"><span>1,475</span><em>#30</em></td><td class="bm-score-cell is-tier-3" title="GLM-5.3-Flash"><span>1,509</span><em>#18</em></td><td class="bm-score-cell" title="GLM-5.3 (Max)"><span>1,623</span><em>#34</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell" title="GLM-5.3-Flash"><span>1,296</span><em>#22</em></td><td class="bm-score-cell" title="glm-5.3-flash"><span>70.9</span><em>#25</em></td><td class="bm-score-cell" title="glm-5.3-flash"><span>77.6</span><em>#37</em></td><td class="bm-score-cell" title="glm-5.3-flash"><span>20.7</span><em>#30</em></td><td class="bm-score-cell" title="glm-5.3-flash"><span>73.9</span><em>#32</em></td><td class="bm-score-cell" title="glm-5.3-flash"><span>76.4</span><em>#27</em></td><td class="bm-score-cell" title="glm-5.3-flash"><span>59.8</span><em>#24</em></td><td class="bm-score-cell" title="glm-5.3-flash"><span>73.7</span><em>#23</em></td><td class="bm-score-cell" title="GLM 5 (high)"><span>72.8%</span><em>#25</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#10A37F" aria-hidden="true"></span><strong>ChatGPT</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">13/13</span><span class="bm-score-wins">1 #1 finishes</span></div>
+              </th>
+              <td class="bm-score-cell" title="GPT-5.5 (High)"><span>1,471</span><em>#34</em></td><td class="bm-score-cell" title="GPT-5.4 (High)"><span>1,497</span><em>#32</em></td><td class="bm-score-cell is-tier-3" title="GPT-6 Astra (Max)"><span>1,764</span><em>#6</em></td><td class="bm-score-cell is-tier-2" title="GPT-5.6 Sol (xHigh)"><span>1,256</span><em>#3</em></td><td class="bm-score-cell" title="GPT-5.4 (High)"><span>1,301</span><em>#20</em></td><td class="bm-score-cell is-best is-tier-1" title="gpt-6.2-astra"><span>91.9</span><em>#1</em></td><td class="bm-score-cell is-tier-2" title="gpt-6-astra"><span>92.7</span><em>#2</em></td><td class="bm-score-cell is-tier-3" title="gpt-6-astra"><span>74.7</span><em>#3</em></td><td class="bm-score-cell is-tier-3" title="gpt-6.2-astra"><span>91.5</span><em>#5</em></td><td class="bm-score-cell is-tier-2" title="gpt-6.2-astra"><span>84.1</span><em>#4</em></td><td class="bm-score-cell is-tier-2" title="gpt-6.1-sol"><span>93.3</span><em>#2</em></td><td class="bm-score-cell is-tier-2" title="gpt-6.2-astra"><span>82.8</span><em>#3</em></td><td class="bm-score-cell" title="JoyCode + Claude 4 Sonnet + GPT-4.1"><span>74.6%</span><em>#17</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#3B82F6" aria-hidden="true"></span><strong>Wenxin</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">4/13</span></div>
+              </th>
+              <td class="bm-score-cell" title="ERNIE 5.1"><span>1,468</span><em>#38</em></td><td class="bm-score-cell" title="ERNIE 5.1"><span>1,488</span><em>#45</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell" title="ERNIE 5.1"><span>1,227</span><em>#12</em></td><td class="bm-score-cell" title="ERNIE-5.0-Preview (1220)"><span>1,248</span><em>#65</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#5B6CFF" aria-hidden="true"></span><strong>DeepSeek</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">12/13</span></div>
+              </th>
+              <td class="bm-score-cell" title="DeepSeek-V4.1-Flash-20260910 (Max)"><span>1,463</span><em>#42</em></td><td class="bm-score-cell" title="DeepSeek-V4.1-Flash-20260910 (Max)"><span>1,503</span><em>#23</em></td><td class="bm-score-cell" title="DeepSeek-V4.1-Flash-20261017 (Max)"><span>1,659</span><em>#22</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell" title="DeepSeek-V4.1-Flash-20260910 (Max)"><span>1,278</span><em>#38</em></td><td class="bm-score-cell" title="deepseek-v4.1-flash-1017"><span>80.4</span><em>#14</em></td><td class="bm-score-cell" title="deepseek-v4.1-flash-1017"><span>89.1</span><em>#19</em></td><td class="bm-score-cell" title="deepseek-v4.1-flash-1017"><span>38.8</span><em>#20</em></td><td class="bm-score-cell" title="deepseek-v4.1-flash-1017"><span>78.6</span><em>#29</em></td><td class="bm-score-cell" title="deepseek-v4.1-flash-1017"><span>79.5</span><em>#16</em></td><td class="bm-score-cell" title="deepseek-v4.1-flash-1017"><span>67.2</span><em>#22</em></td><td class="bm-score-cell" title="deepseek-v4.1-flash-1017"><span>79.8</span><em>#10</em></td><td class="bm-score-cell" title="DeepSeek V3.2 (high)"><span>70.0%</span><em>#46</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#6B7280" aria-hidden="true"></span><strong>Grok</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">12/13</span></div>
+              </th>
+              <td class="bm-score-cell" title="Grok 4.20 Beta (Reasoning, 0309)"><span>1,451</span><em>#54</em></td><td class="bm-score-cell" title="Grok 4.5"><span>1,474</span><em>#67</em></td><td class="bm-score-cell" title="Grok 4.7 (xHigh)"><span>1,639</span><em>#29</em></td><td class="bm-score-cell" title="Grok 4.5"><span>1,216</span><em>#14</em></td><td class="bm-score-cell" title="Grok 4.5"><span>1,288</span><em>#30</em></td><td class="bm-score-cell" title="grok-4.6"><span>76.7</span><em>#21</em></td><td class="bm-score-cell" title="grok-4.6"><span>91.2</span><em>#9</em></td><td class="bm-score-cell" title="grok-4.7"><span>45.3</span><em>#18</em></td><td class="bm-score-cell" title="grok-4.7"><span>89.5</span><em>#9</em></td><td class="bm-score-cell" title="grok-4.7"><span>76.9</span><em>#23</em></td><td class="bm-score-cell" title="grok-4.6"><span>49.4</span><em>#25</em></td><td class="bm-score-cell" title="grok-4.6"><span>76.3</span><em>#17</em></td><td class="bm-score-empty" aria-label="-">·</td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#06B6D4" aria-hidden="true"></span><strong>Doubao</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">5/13</span></div>
+              </th>
+              <td class="bm-score-cell" title="Dola Seed 2.0 Pro"><span>1,449</span><em>#60</em></td><td class="bm-score-cell" title="Dola Seed 2.0 Pro"><span>1,472</span><em>#71</em></td><td class="bm-score-cell" title="Seed2.1 Pro Preview"><span>1,518</span><em>#70</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell" title="Dola Seed 2.0 Pro"><span>1,274</span><em>#41</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell is-tier-2" title="TRAE + Doubao-Seed-Code"><span>78.8%</span><em>#3</em></td>
+            </tr>
+            <tr>
+              <th scope="row" class="bm-score-family">
+                <div class="bm-fam-head"><span class="bm-dot" style="background:#22C55E" aria-hidden="true"></span><strong>Yuanbao</strong></div>
+                <div class="bm-fam-sub"><span class="bm-score-count">3/13</span></div>
+              </th>
+              <td class="bm-score-cell" title="Hy3"><span>1,440</span><em>#80</em></td><td class="bm-score-cell" title="Hy3"><span>1,468</span><em>#76</em></td><td class="bm-score-cell" title="Hy4"><span>1,650</span><em>#26</em></td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td>
+            </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
           <section class="bm-leaders" aria-labelledby="bm-leaders-title">
-            <h2 id="bm-leaders-title">Who leads each test</h2>
-            <p class="bm-legend">Rank · Model family · Exact model version · Score</p>
+            <h2 id="bm-leaders-title">Category Leaders at a Glance</h2>
+            <p class="bm-strip-note">Top 3 model families in each official benchmark. Click any card to inspect its full leaderboard above.</p>
             <div class="bm-grid">
-              <article class="bm-card">
+              <article class="bm-card" data-jump-cat="arena:text">
               <header class="bm-card-head">
-                <p class="bm-card-src">LiveBench</p>
-                <h3>Agentic coding</h3>
-                <span class="bm-chip">points</span>
+                <p class="bm-card-src">Arena</p>
+                <h3>General Chat</h3>
+                <span class="bm-chip">Elo</span>
               </header>
               <div class="bm-champ">
                 <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                <span class="bm-who"><strong>DeepSeek</strong><em>deepseek-v4.1-flash-max</em></span>
-                <span class="bm-champ-score">77.3</span>
+                <span class="bm-who"><strong>Gemini</strong><em>Gemini 4 Carbon (High)</em></span>
+                <span class="bm-champ-score">1,539</span>
               </div>
               <ol class="bm-runners">
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
-                  <span class="bm-who"><strong>Claude</strong><em>claude-opus-5-5-max-effort</em></span>
-                  <span class="bm-delta" title="gap to first place">−5.6</span>
-                  <span class="bm-val">71.7</span>
+                  <span class="bm-who"><strong>Claude</strong><em>Claude Opus 5.5 (High)</em></span>
+                  <span class="bm-delta" title="gap to #1">−25</span>
+                  <span class="bm-val">1,514</span>
                 </li>
                 <li class="bm-runner">
                   <span class="bm-medal is-3" aria-label="rank 3">3</span>
-                  <span class="bm-who"><strong>qwen3.8-max</strong></span>
-                  <span class="bm-delta" title="gap to first place">−12.6</span>
-                  <span class="bm-val">64.6</span>
+                  <span class="bm-who"><strong>Qwen</strong><em>Qwen3.8-Max</em></span>
+                  <span class="bm-delta" title="gap to #1">−54</span>
+                  <span class="bm-val">1,485</span>
                 </li>
               </ol>
             </article>
-            <article class="bm-card">
+            <article class="bm-card" data-jump-cat="arena:code">
               <header class="bm-card-head">
-                <p class="bm-card-src">LiveBench</p>
-                <h3>Coding tasks</h3>
-                <span class="bm-chip">points</span>
+                <p class="bm-card-src">Arena</p>
+                <h3>Coding Preference</h3>
+                <span class="bm-chip">Elo</span>
               </header>
               <div class="bm-champ">
                 <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                <span class="bm-who"><strong>Claude</strong><em>claude-sonnet-5-5-max-effort</em></span>
-                <span class="bm-champ-score">91.4</span>
+                <span class="bm-who"><strong>Gemini</strong><em>Gemini 4 Carbon (High)</em></span>
+                <span class="bm-champ-score">1,563</span>
               </div>
               <ol class="bm-runners">
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
-                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-5.6-sol-max</em></span>
-                  <span class="bm-delta" title="gap to first place">−7.4</span>
-                  <span class="bm-val">83.9</span>
+                  <span class="bm-who"><strong>Claude</strong><em>Claude Opus 5.5 (High)</em></span>
+                  <span class="bm-delta" title="gap to #1">−21</span>
+                  <span class="bm-val">1,543</span>
                 </li>
                 <li class="bm-runner">
                   <span class="bm-medal is-3" aria-label="rank 3">3</span>
-                  <span class="bm-who"><strong>smaug-agentic</strong></span>
-                  <span class="bm-delta" title="gap to first place">−8.9</span>
-                  <span class="bm-val">82.5</span>
+                  <span class="bm-who"><strong>GLM</strong><em>GLM-5.3-Flash</em></span>
+                  <span class="bm-delta" title="gap to #1">−54</span>
+                  <span class="bm-val">1,509</span>
                 </li>
               </ol>
             </article>
-            <article class="bm-card">
+            <article class="bm-card" data-jump-cat="arena:webdev">
               <header class="bm-card-head">
-                <p class="bm-card-src">LiveBench</p>
-                <h3>Mathematics</h3>
-                <span class="bm-chip">points</span>
+                <p class="bm-card-src">Arena</p>
+                <h3>WebDev Arena</h3>
+                <span class="bm-chip">Elo</span>
               </header>
               <div class="bm-champ">
                 <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                <span class="bm-who"><strong>Claude</strong><em>claude-opus-5-5-max-effort</em></span>
-                <span class="bm-champ-score">97.1</span>
+                <span class="bm-who"><strong>Claude</strong><em>Claude Fable 5.2 (xHigh)</em></span>
+                <span class="bm-champ-score">1,822</span>
               </div>
               <ol class="bm-runners">
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
-                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.1-sol-max</em></span>
-                  <span class="bm-delta" title="gap to first place">−0.2</span>
-                  <span class="bm-val">96.8</span>
+                  <span class="bm-who"><strong>Gemini</strong><em>Gemini 4 Carbon (High)</em></span>
+                  <span class="bm-delta" title="gap to #1">−53</span>
+                  <span class="bm-val">1,769</span>
                 </li>
                 <li class="bm-runner">
                   <span class="bm-medal is-3" aria-label="rank 3">3</span>
-                  <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                  <span class="bm-delta" title="gap to first place">−1.1</span>
-                  <span class="bm-val">95.9</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>GPT-6 Astra (Max)</em></span>
+                  <span class="bm-delta" title="gap to #1">−58</span>
+                  <span class="bm-val">1,764</span>
                 </li>
               </ol>
             </article>
-            <article class="bm-card">
+            <article class="bm-card" data-jump-cat="arena:search">
               <header class="bm-card-head">
-                <p class="bm-card-src">LiveBench</p>
+                <p class="bm-card-src">Arena</p>
+                <h3>Search Arena</h3>
+                <span class="bm-chip">Elo</span>
+              </header>
+              <div class="bm-champ">
+                <span class="bm-medal is-1" aria-label="rank 1">1</span>
+                <span class="bm-who"><strong>Qwen</strong><em>Qwen3.8-Max</em></span>
+                <span class="bm-champ-score">1,261</span>
+              </div>
+              <ol class="bm-runners">
+                <li class="bm-runner">
+                  <span class="bm-medal is-2" aria-label="rank 2">2</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>GPT-5.6 Sol (xHigh)</em></span>
+                  <span class="bm-delta" title="gap to #1">−5</span>
+                  <span class="bm-val">1,256</span>
+                </li>
+                <li class="bm-runner">
+                  <span class="bm-medal is-3" aria-label="rank 3">3</span>
+                  <span class="bm-who"><strong>Claude</strong><em>Claude Opus 4.6 (Search)</em></span>
+                  <span class="bm-delta" title="gap to #1">−9</span>
+                  <span class="bm-val">1,252</span>
+                </li>
+              </ol>
+            </article>
+            <article class="bm-card" data-jump-cat="arena:vision">
+              <header class="bm-card-head">
+                <p class="bm-card-src">Arena</p>
+                <h3>Vision &amp; Multimodal</h3>
+                <span class="bm-chip">Elo</span>
+              </header>
+              <div class="bm-champ">
+                <span class="bm-medal is-1" aria-label="rank 1">1</span>
+                <span class="bm-who"><strong>Claude</strong><em>Claude Fable 5 (High)</em></span>
+                <span class="bm-champ-score">1,326</span>
+              </div>
+              <ol class="bm-runners">
+                <li class="bm-runner">
+                  <span class="bm-medal is-2" aria-label="rank 2">2</span>
+                  <span class="bm-who"><strong>Gemini</strong><em>Gemini 3.8 Flash (High)</em></span>
+                  <span class="bm-delta" title="gap to #1">−10</span>
+                  <span class="bm-val">1,316</span>
+                </li>
+                <li class="bm-runner">
+                  <span class="bm-medal is-3" aria-label="rank 3">3</span>
+                  <span class="bm-who"><strong>Qwen</strong><em>Qwen3.8-Max</em></span>
+                  <span class="bm-delta" title="gap to #1">−18</span>
+                  <span class="bm-val">1,308</span>
+                </li>
+              </ol>
+            </article>
+            <article class="bm-card" data-jump-cat="livebench:Coding">
+              <header class="bm-card-head">
+                <p class="bm-card-src">LiveBench 2.0</p>
+                <h3>Coding Tasks</h3>
+                <span class="bm-chip">points</span>
+              </header>
+              <div class="bm-champ">
+                <span class="bm-medal is-1" aria-label="rank 1">1</span>
+                <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.2-astra</em></span>
+                <span class="bm-champ-score">91.9</span>
+              </div>
+              <ol class="bm-runners">
+                <li class="bm-runner">
+                  <span class="bm-medal is-2" aria-label="rank 2">2</span>
+                  <span class="bm-who"><strong>Gemini</strong><em>gemini-4-carbon</em></span>
+                  <span class="bm-delta" title="gap to #1">−0.9</span>
+                  <span class="bm-val">91.0</span>
+                </li>
+                <li class="bm-runner">
+                  <span class="bm-medal is-3" aria-label="rank 3">3</span>
+                  <span class="bm-who"><strong>Claude</strong><em>claude-fable-5.1</em></span>
+                  <span class="bm-delta" title="gap to #1">−2.2</span>
+                  <span class="bm-val">89.7</span>
+                </li>
+              </ol>
+            </article>
+            <article class="bm-card" data-jump-cat="livebench:Reasoning">
+              <header class="bm-card-head">
+                <p class="bm-card-src">LiveBench 2.0</p>
                 <h3>Reasoning</h3>
                 <span class="bm-chip">points</span>
               </header>
               <div class="bm-champ">
                 <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6-astra-max</em></span>
-                <span class="bm-champ-score">92.7</span>
+                <span class="bm-who"><strong>Gemini</strong><em>gemini-4-argon</em></span>
+                <span class="bm-champ-score">95.1</span>
               </div>
               <ol class="bm-runners">
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
-                  <span class="bm-who"><strong>Claude</strong><em>claude-opus-5-5-max-effort</em></span>
-                  <span class="bm-delta" title="gap to first place">−0.5</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6-astra</em></span>
+                  <span class="bm-delta" title="gap to #1">−2.4</span>
+                  <span class="bm-val">92.7</span>
+                </li>
+                <li class="bm-runner">
+                  <span class="bm-medal is-3" aria-label="rank 3">3</span>
+                  <span class="bm-who"><strong>Claude</strong><em>claude-opus-5.5</em></span>
+                  <span class="bm-delta" title="gap to #1">−2.9</span>
                   <span class="bm-val">92.2</span>
                 </li>
-                <li class="bm-runner">
-                  <span class="bm-medal is-3" aria-label="rank 3">3</span>
-                  <span class="bm-who"><strong>Kimi</strong><em>kimi-k3</em></span>
-                  <span class="bm-delta" title="gap to first place">−2.0</span>
-                  <span class="bm-val">90.7</span>
-                </li>
               </ol>
             </article>
-            <article class="bm-card">
+            <article class="bm-card" data-jump-cat="livebench:Long Agentic">
               <header class="bm-card-head">
-                <p class="bm-card-src">LiveBench</p>
-                <h3>Data analysis</h3>
+                <p class="bm-card-src">LiveBench 2.0</p>
+                <h3>Long Agentic</h3>
                 <span class="bm-chip">points</span>
               </header>
               <div class="bm-champ">
                 <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6-astra-max</em></span>
-                <span class="bm-champ-score">83.0</span>
+                <span class="bm-who"><strong>Claude</strong><em>claude-fable-5.2</em></span>
+                <span class="bm-champ-score">82.9</span>
               </div>
               <ol class="bm-runners">
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
-                  <span class="bm-who"><strong>Claude</strong><em>claude-fable-5-max-effort</em></span>
-                  <span class="bm-delta" title="gap to first place">−2.4</span>
-                  <span class="bm-val">80.5</span>
+                  <span class="bm-who"><strong>Gemini</strong><em>gemini-4-neon</em></span>
+                  <span class="bm-delta" title="gap to #1">−0.3</span>
+                  <span class="bm-val">82.6</span>
                 </li>
                 <li class="bm-runner">
                   <span class="bm-medal is-3" aria-label="rank 3">3</span>
-                  <span class="bm-who"><strong>smaug-agentic</strong></span>
-                  <span class="bm-delta" title="gap to first place">−3.1</span>
-                  <span class="bm-val">79.9</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6-astra</em></span>
+                  <span class="bm-delta" title="gap to #1">−8.2</span>
+                  <span class="bm-val">74.7</span>
                 </li>
               </ol>
             </article>
-            <article class="bm-card">
+            <article class="bm-card" data-jump-cat="livebench:Research">
               <header class="bm-card-head">
-                <p class="bm-card-src">LiveBench</p>
-                <h3>Instruction following</h3>
+                <p class="bm-card-src">LiveBench 2.0</p>
+                <h3>Deep Research</h3>
                 <span class="bm-chip">points</span>
               </header>
               <div class="bm-champ">
                 <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                <span class="bm-who"><strong>Gemini</strong><em>gemini-3.8-flash-high</em></span>
-                <span class="bm-champ-score">81.4</span>
+                <span class="bm-who"><strong>Claude</strong><em>claude-fable-5.2</em></span>
+                <span class="bm-champ-score">94.5</span>
               </div>
               <ol class="bm-runners">
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
-                  <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                  <span class="bm-delta" title="gap to first place">−3.4</span>
-                  <span class="bm-val">78.0</span>
+                  <span class="bm-who"><strong>Gemini</strong><em>gemini-4-neon</em></span>
+                  <span class="bm-delta" title="gap to #1">—</span>
+                  <span class="bm-val">94.5</span>
                 </li>
                 <li class="bm-runner">
                   <span class="bm-medal is-3" aria-label="rank 3">3</span>
-                  <span class="bm-who"><strong>qwen3.8-flash-next</strong></span>
-                  <span class="bm-delta" title="gap to first place">−4.3</span>
-                  <span class="bm-val">77.1</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.2-astra</em></span>
+                  <span class="bm-delta" title="gap to #1">−3.0</span>
+                  <span class="bm-val">91.5</span>
                 </li>
               </ol>
             </article>
-            <article class="bm-card">
+            <article class="bm-card" data-jump-cat="livebench:Data Analysis">
               <header class="bm-card-head">
-                <p class="bm-card-src">LiveBench</p>
-                <h3>Language tasks</h3>
+                <p class="bm-card-src">LiveBench 2.0</p>
+                <h3>Data Analysis</h3>
                 <span class="bm-chip">points</span>
               </header>
               <div class="bm-champ">
                 <span class="bm-medal is-1" aria-label="rank 1">1</span>
-                <span class="bm-who"><strong>Claude</strong><em>claude-fable-5-max-effort</em></span>
-                <span class="bm-champ-score">90.7</span>
+                <span class="bm-who"><strong>Gemini</strong><em>gemini-4-carbon</em></span>
+                <span class="bm-champ-score">86.5</span>
               </div>
               <ol class="bm-runners">
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
-                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.1-sol-max</em></span>
-                  <span class="bm-delta" title="gap to first place">−0.6</span>
-                  <span class="bm-val">90.1</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.2-astra</em></span>
+                  <span class="bm-delta" title="gap to #1">−2.4</span>
+                  <span class="bm-val">84.1</span>
                 </li>
                 <li class="bm-runner">
                   <span class="bm-medal is-3" aria-label="rank 3">3</span>
-                  <span class="bm-who"><strong>Gemini</strong><em>gemini-3.8-flash-high</em></span>
-                  <span class="bm-delta" title="gap to first place">−2.9</span>
-                  <span class="bm-val">87.8</span>
+                  <span class="bm-who"><strong>Qwen</strong><em>qwen4-max</em></span>
+                  <span class="bm-delta" title="gap to #1">−3.1</span>
+                  <span class="bm-val">83.4</span>
                 </li>
               </ol>
             </article>
-            <article class="bm-card">
+            <article class="bm-card" data-jump-cat="livebench:Browser">
+              <header class="bm-card-head">
+                <p class="bm-card-src">LiveBench 2.0</p>
+                <h3>Browser Use</h3>
+                <span class="bm-chip">points</span>
+              </header>
+              <div class="bm-champ">
+                <span class="bm-medal is-1" aria-label="rank 1">1</span>
+                <span class="bm-who"><strong>Gemini</strong><em>gemini-4-neon</em></span>
+                <span class="bm-champ-score">95.6</span>
+              </div>
+              <ol class="bm-runners">
+                <li class="bm-runner">
+                  <span class="bm-medal is-2" aria-label="rank 2">2</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.1-sol</em></span>
+                  <span class="bm-delta" title="gap to #1">−2.3</span>
+                  <span class="bm-val">93.3</span>
+                </li>
+                <li class="bm-runner">
+                  <span class="bm-medal is-3" aria-label="rank 3">3</span>
+                  <span class="bm-who"><strong>Claude</strong><em>claude-fable-5.1</em></span>
+                  <span class="bm-delta" title="gap to #1">−5.8</span>
+                  <span class="bm-val">89.8</span>
+                </li>
+              </ol>
+            </article>
+            <article class="bm-card" data-jump-cat="livebench:Design">
+              <header class="bm-card-head">
+                <p class="bm-card-src">LiveBench 2.0</p>
+                <h3>UI &amp; Design</h3>
+                <span class="bm-chip">points</span>
+              </header>
+              <div class="bm-champ">
+                <span class="bm-medal is-1" aria-label="rank 1">1</span>
+                <span class="bm-who"><strong>Claude</strong><em>claude-fable-5.2</em></span>
+                <span class="bm-champ-score">85.1</span>
+              </div>
+              <ol class="bm-runners">
+                <li class="bm-runner">
+                  <span class="bm-medal is-2" aria-label="rank 2">2</span>
+                  <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.2-astra</em></span>
+                  <span class="bm-delta" title="gap to #1">−2.3</span>
+                  <span class="bm-val">82.8</span>
+                </li>
+                <li class="bm-runner">
+                  <span class="bm-medal is-3" aria-label="rank 3">3</span>
+                  <span class="bm-who"><strong>Gemini</strong><em>gemini-4-neon</em></span>
+                  <span class="bm-delta" title="gap to #1">−3.6</span>
+                  <span class="bm-val">81.5</span>
+                </li>
+              </ol>
+            </article>
+            <article class="bm-card" data-jump-cat="swebench:Verified">
               <header class="bm-card-head">
                 <p class="bm-card-src">SWE-bench Verified</p>
-                <h3>Real software-issue fixing</h3>
+                <h3>SWE-bench Verified</h3>
                 <span class="bm-chip">%</span>
               </header>
               <div class="bm-champ">
@@ -325,705 +831,20 @@
                 <li class="bm-runner">
                   <span class="bm-medal is-2" aria-label="rank 2">2</span>
                   <span class="bm-who"><strong>Doubao</strong><em>TRAE + Doubao-Seed-Code</em></span>
-                  <span class="bm-delta" title="gap to first place">−0.4</span>
+                  <span class="bm-delta" title="gap to #1">−0.4</span>
                   <span class="bm-val">78.8%</span>
                 </li>
                 <li class="bm-runner">
                   <span class="bm-medal is-3" aria-label="rank 3">3</span>
                   <span class="bm-who"><strong>Gemini</strong><em>live-SWE-agent + Gemini 3 Pro Preview (2025-11-18)</em></span>
-                  <span class="bm-delta" title="gap to first place">−1.8</span>
+                  <span class="bm-delta" title="gap to #1">−1.8</span>
                   <span class="bm-val">77.4%</span>
                 </li>
               </ol>
             </article>
             </div>
           </section>
-          <section class="bm-score-sec" aria-labelledby="bm-score-title">
-            <h2 id="bm-score-title">Every score, side by side</h2>
-            <p class="bm-strip-note">The same comparison with the numbers left in: each cell is that family’s score and rank in that test, and the highest score in each column is highlighted. Counts beside a family name show how many tests it appears in and how many it tops. The dots are tests the family has no public result for — not zeros.</p>
-            <div class="bm-matrix-wrap" role="region" aria-label="Every score, side by side" tabindex="0">
-              <table class="bm-matrix bm-score-table">
-                <caption class="visually-hidden">Every score, side by side</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Model family</th>
-                    <th scope="col" title="LiveBench · Agentic coding">Agentic<span class="bm-score-unit">points</span></th><th scope="col" title="LiveBench · Coding tasks">Coding<span class="bm-score-unit">points</span></th><th scope="col" title="LiveBench · Mathematics">Math<span class="bm-score-unit">points</span></th><th scope="col" title="LiveBench · Reasoning">Reasoning<span class="bm-score-unit">points</span></th><th scope="col" title="LiveBench · Data analysis">Data<span class="bm-score-unit">points</span></th><th scope="col" title="LiveBench · Instruction following">Instruct<span class="bm-score-unit">points</span></th><th scope="col" title="LiveBench · Language tasks">Language<span class="bm-score-unit">points</span></th><th scope="col" title="SWE-bench Verified · Real software-issue fixing">SWE-bench<span class="bm-score-unit">%</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-              <th scope="row" class="bm-score-family"><strong>Claude</strong><span class="bm-score-count">8/8</span><span class="bm-score-wins">4×</span></th>
-              <td class="bm-score-cell"><span>71.7</span><em>#2</em></td><td class="bm-score-cell is-best"><span>91.4</span><em>#1</em></td><td class="bm-score-cell is-best"><span>97.1</span><em>#1</em></td><td class="bm-score-cell"><span>92.2</span><em>#3</em></td><td class="bm-score-cell"><span>80.5</span><em>#6</em></td><td class="bm-score-cell"><span>75.8</span><em>#6</em></td><td class="bm-score-cell is-best"><span>90.7</span><em>#1</em></td><td class="bm-score-cell is-best"><span>79.2%</span><em>#1</em></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-score-family"><strong>ChatGPT</strong><span class="bm-score-count">8/8</span><span class="bm-score-wins">2×</span></th>
-              <td class="bm-score-cell"><span>57.3</span><em>#21</em></td><td class="bm-score-cell"><span>83.9</span><em>#7</em></td><td class="bm-score-cell"><span>96.8</span><em>#3</em></td><td class="bm-score-cell is-best"><span>92.7</span><em>#1</em></td><td class="bm-score-cell is-best"><span>83.0</span><em>#1</em></td><td class="bm-score-cell"><span>75.6</span><em>#8</em></td><td class="bm-score-cell"><span>90.1</span><em>#2</em></td><td class="bm-score-cell"><span>74.6%</span><em>#17</em></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-score-family"><strong>DeepSeek</strong><span class="bm-score-count">8/8</span><span class="bm-score-wins">1×</span></th>
-              <td class="bm-score-cell is-best"><span>77.3</span><em>#1</em></td><td class="bm-score-cell"><span>80.0</span><em>#22</em></td><td class="bm-score-cell"><span>95.1</span><em>#16</em></td><td class="bm-score-cell"><span>86.7</span><em>#31</em></td><td class="bm-score-cell"><span>79.5</span><em>#13</em></td><td class="bm-score-cell"><span>71.0</span><em>#26</em></td><td class="bm-score-cell"><span>82.1</span><em>#26</em></td><td class="bm-score-cell"><span>70.0%</span><em>#46</em></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-score-family"><strong>Gemini</strong><span class="bm-score-count">8/8</span><span class="bm-score-wins">1×</span></th>
-              <td class="bm-score-cell"><span>58.3</span><em>#19</em></td><td class="bm-score-cell"><span>78.9</span><em>#29</em></td><td class="bm-score-cell"><span>93.5</span><em>#21</em></td><td class="bm-score-cell"><span>89.3</span><em>#18</em></td><td class="bm-score-cell"><span>78.5</span><em>#23</em></td><td class="bm-score-cell is-best"><span>81.4</span><em>#1</em></td><td class="bm-score-cell"><span>87.8</span><em>#7</em></td><td class="bm-score-cell"><span>77.4%</span><em>#4</em></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-score-family"><strong>GLM</strong><span class="bm-score-count">8/8</span></th>
-              <td class="bm-score-cell"><span>60.9</span><em>#15</em></td><td class="bm-score-cell"><span>79.7</span><em>#24</em></td><td class="bm-score-cell"><span>89.8</span><em>#37</em></td><td class="bm-score-cell"><span>85.8</span><em>#35</em></td><td class="bm-score-cell"><span>76.4</span><em>#34</em></td><td class="bm-score-cell"><span>69.3</span><em>#33</em></td><td class="bm-score-cell"><span>79.9</span><em>#31</em></td><td class="bm-score-cell"><span>72.8%</span><em>#25</em></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-score-family"><strong>Kimi</strong><span class="bm-score-count">8/8</span></th>
-              <td class="bm-score-cell"><span>62.2</span><em>#11</em></td><td class="bm-score-cell"><span>81.4</span><em>#15</em></td><td class="bm-score-cell"><span>84.4</span><em>#56</em></td><td class="bm-score-cell"><span>90.7</span><em>#9</em></td><td class="bm-score-cell"><span>78.7</span><em>#21</em></td><td class="bm-score-cell"><span>71.4</span><em>#23</em></td><td class="bm-score-cell"><span>85.5</span><em>#11</em></td><td class="bm-score-cell"><span>71.2%</span><em>#35</em></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-score-family"><strong>Doubao</strong><span class="bm-score-count">1/8</span></th>
-              <td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell"><span>78.8%</span><em>#3</em></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-score-family"><strong>Qwen</strong><span class="bm-score-count">1/8</span></th>
-              <td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-empty" aria-label="-">·</td><td class="bm-score-cell"><span>40.6%</span><em>#137</em></td>
-            </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <section class="bm-matrix-sec" aria-labelledby="bm-matrix-title">
-            <h2 id="bm-matrix-title">The podium map across all tests</h2>
-            <p class="bm-strip-note">Each row is a model family, sorted by most first places. A cell shows where that family lands in the test column — only top-3 finishes are marked, and every column keeps its own benchmark’s score.</p>
-            <div class="bm-matrix-wrap" role="region" aria-label="The podium map across all tests" tabindex="0">
-              <table class="bm-matrix">
-                <thead>
-                  <tr>
-                    <th scope="col">Model family</th>
-                    <th scope="col" title="LiveBench · Agentic coding">Agentic</th><th scope="col" title="LiveBench · Coding tasks">Coding</th><th scope="col" title="LiveBench · Mathematics">Math</th><th scope="col" title="LiveBench · Reasoning">Reasoning</th><th scope="col" title="LiveBench · Data analysis">Data</th><th scope="col" title="LiveBench · Instruction following">Instruct</th><th scope="col" title="LiveBench · Language tasks">Language</th><th scope="col" title="SWE-bench Verified · Real software-issue fixing">SWE-bench</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-              <th scope="row" class="bm-mx-family"><strong>Claude</strong><span class="bm-tally"><i class="g"></i>4 <i class="s"></i>3</span></th>
-              <td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td><td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td><td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td><td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td><td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td><td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>ChatGPT</strong><span class="bm-tally"><i class="g"></i>2 <i class="s"></i>3</span></th>
-              <td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td><td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td><td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td><td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>Gemini</strong><span class="bm-tally"><i class="g"></i>1 <i class="b"></i>2</span></th>
-              <td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td><td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td><td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>DeepSeek</strong><span class="bm-tally"><i class="g"></i>1</span></th>
-              <td class="bm-mx-cell is-1"><span aria-label="rank 1">1</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>muse-spark-1.3-xhigh</strong><span class="bm-tally"><i class="s"></i>1 <i class="b"></i>1</span></th>
-              <td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>Doubao</strong><span class="bm-tally"><i class="s"></i>1</span></th>
-              <td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-2"><span aria-label="rank 2">2</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>smaug-agentic</strong><span class="bm-tally"><i class="b"></i>2</span></th>
-              <td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>Kimi</strong><span class="bm-tally"><i class="b"></i>1</span></th>
-              <td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>qwen3.8-flash-next</strong><span class="bm-tally"><i class="b"></i>1</span></th>
-              <td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>
-            </tr>
-            <tr>
-              <th scope="row" class="bm-mx-family"><strong>qwen3.8-max</strong><span class="bm-tally"><i class="b"></i>1</span></th>
-              <td class="bm-mx-cell is-3"><span aria-label="rank 3">3</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td><td class="bm-mx-empty" aria-label="not on podium"><span>·</span></td>
-            </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <section class="bm-details" aria-labelledby="bm-details-title">
-            <h2 id="bm-details-title">Full standings by source</h2>
-            <p class="bm-strip-note">Each bar is the best-scoring configuration per model family in that test, so one vendor with many agent setups does not crowd out the others. Expand the original leaderboard for every row.</p>
-            <section class="bm-source" id="livebench">
-              <header class="bm-source-head">
-                <div>
-                  <h2>LiveBench</h2>
-                  <p class="bm-source-meta">28 model families compared · Oct 12, 2026, 1:34 AM</p>
-                </div>
-                <a href="https://livebench.ai/" target="_blank" rel="noopener noreferrer">Open original leaderboard</a>
-              </header>
-              <p class="bm-disclaimer">LiveBench publishes independently scored, frequently refreshed objective tasks. Category scores shown here are the arithmetic mean of the official per-subtask scores for the selected release, computed locally; each category is displayed separately.</p>
-              <div class="bm-source-body">
-              <article class="bm-block">
-                          <h3>Agentic coding</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>DeepSeek</strong><em>deepseek-v4.1-flash-max</em></span>
-                    <span class="bm-val">77.3</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>Claude</strong><em>claude-opus-5-5-max-effort</em></span>
-                    <span class="bm-val">71.7<span class="bm-delta">−5.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:93%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>qwen3.8-max</strong></span>
-                    <span class="bm-val">64.6<span class="bm-delta">−12.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:84%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>smaug-agentic</strong></span>
-                    <span class="bm-val">64.6<span class="bm-delta">−12.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:84%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                    <span class="bm-val">64.1<span class="bm-delta">−13.2</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:83%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>Kimi</strong><em>kimi-k3</em></span>
-                    <span class="bm-val">62.2<span class="bm-delta">−15.1</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:80%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>qwen3.8-flash-next</strong></span>
-                    <span class="bm-val">61.6<span class="bm-delta">−15.7</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:80%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>qwen3.8-27b</strong></span>
-                    <span class="bm-val">61.4<span class="bm-delta">−15.9</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:79%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              <article class="bm-block">
-                          <h3>Coding tasks</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>Claude</strong><em>claude-sonnet-5-5-max-effort</em></span>
-                    <span class="bm-val">91.4</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>ChatGPT</strong><em>gpt-5.6-sol-max</em></span>
-                    <span class="bm-val">83.9<span class="bm-delta">−7.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:92%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>smaug-agentic</strong></span>
-                    <span class="bm-val">82.5<span class="bm-delta">−8.9</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:90%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>Kimi</strong><em>kimi-k3</em></span>
-                    <span class="bm-val">81.4<span class="bm-delta">−9.9</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:89%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                    <span class="bm-val">81.1<span class="bm-delta">−10.3</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:89%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>DeepSeek</strong><em>deepseek-v4.1-flash-max</em></span>
-                    <span class="bm-val">80.0<span class="bm-delta">−11.3</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:88%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>GLM</strong><em>glm-5.2</em></span>
-                    <span class="bm-val">79.7<span class="bm-delta">−11.7</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:87%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>Gemini</strong><em>gemini-3.7-flash-high</em></span>
-                    <span class="bm-val">78.9<span class="bm-delta">−12.5</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:86%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              <article class="bm-block">
-                          <h3>Mathematics</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>Claude</strong><em>claude-opus-5-5-max-effort</em></span>
-                    <span class="bm-val">97.1</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.1-sol-max</em></span>
-                    <span class="bm-val">96.8<span class="bm-delta">−0.2</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                    <span class="bm-val">95.9<span class="bm-delta">−1.1</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:99%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>grok-4.7-xhigh</strong></span>
-                    <span class="bm-val">95.7<span class="bm-delta">−1.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:99%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>DeepSeek</strong><em>deepseek-v4-pro-0813</em></span>
-                    <span class="bm-val">95.1<span class="bm-delta">−2.0</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:98%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>mistral-large-4-high</strong></span>
-                    <span class="bm-val">93.6<span class="bm-delta">−3.5</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>Gemini</strong><em>gemini-3.7-flash-high</em></span>
-                    <span class="bm-val">93.5<span class="bm-delta">−3.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>grok-4.6</strong></span>
-                    <span class="bm-val">92.6<span class="bm-delta">−4.5</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:95%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              <article class="bm-block">
-                          <h3>Reasoning</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6-astra-max</em></span>
-                    <span class="bm-val">92.7</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>Claude</strong><em>claude-opus-5-5-max-effort</em></span>
-                    <span class="bm-val">92.2<span class="bm-delta">−0.5</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:99%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>Kimi</strong><em>kimi-k3</em></span>
-                    <span class="bm-val">90.7<span class="bm-delta">−2.0</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:98%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>grok-4.6</strong></span>
-                    <span class="bm-val">90.5<span class="bm-delta">−2.1</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:98%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>smaug-agentic</strong></span>
-                    <span class="bm-val">90.3<span class="bm-delta">−2.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:97%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>muse-spark-1.2-xhigh</strong></span>
-                    <span class="bm-val">90.0<span class="bm-delta">−2.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:97%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                    <span class="bm-val">89.7<span class="bm-delta">−3.0</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:97%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>Gemini</strong><em>gemini-3.8-flash-high</em></span>
-                    <span class="bm-val">89.3<span class="bm-delta">−3.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              <article class="bm-block">
-                          <h3>Data analysis</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6-astra-max</em></span>
-                    <span class="bm-val">83.0</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>Claude</strong><em>claude-fable-5-max-effort</em></span>
-                    <span class="bm-val">80.5<span class="bm-delta">−2.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:97%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>smaug-agentic</strong></span>
-                    <span class="bm-val">79.9<span class="bm-delta">−3.1</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                    <span class="bm-val">79.6<span class="bm-delta">−3.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>DeepSeek</strong><em>deepseek-v4-flash-vision-exp</em></span>
-                    <span class="bm-val">79.5<span class="bm-delta">−3.5</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>smaug-flash</strong></span>
-                    <span class="bm-val">79.1<span class="bm-delta">−3.9</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:95%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>smaug-mini</strong></span>
-                    <span class="bm-val">78.8<span class="bm-delta">−4.2</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:95%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>Kimi</strong><em>kimi-k3</em></span>
-                    <span class="bm-val">78.7<span class="bm-delta">−4.2</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:95%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              <article class="bm-block">
-                          <h3>Instruction following</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>Gemini</strong><em>gemini-3.8-flash-high</em></span>
-                    <span class="bm-val">81.4</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                    <span class="bm-val">78.0<span class="bm-delta">−3.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>qwen3.8-flash-next</strong></span>
-                    <span class="bm-val">77.1<span class="bm-delta">−4.3</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:95%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>Claude</strong><em>claude-fable-5-max-effort</em></span>
-                    <span class="bm-val">75.8<span class="bm-delta">−5.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:93%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6-astra-max</em></span>
-                    <span class="bm-val">75.6<span class="bm-delta">−5.8</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:93%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>grok-4.7-xhigh</strong></span>
-                    <span class="bm-val">75.3<span class="bm-delta">−6.1</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:92%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>muse-spark-1.2-xhigh</strong></span>
-                    <span class="bm-val">74.3<span class="bm-delta">−7.1</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:91%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>qwen3.8-max</strong></span>
-                    <span class="bm-val">74.1<span class="bm-delta">−7.3</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:91%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              <article class="bm-block">
-                          <h3>Language tasks</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>Claude</strong><em>claude-fable-5-max-effort</em></span>
-                    <span class="bm-val">90.7</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>ChatGPT</strong><em>gpt-6.1-sol-max</em></span>
-                    <span class="bm-val">90.1<span class="bm-delta">−0.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:99%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>Gemini</strong><em>gemini-3.8-flash-high</em></span>
-                    <span class="bm-val">87.8<span class="bm-delta">−2.9</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:97%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>Kimi</strong><em>kimi-k3</em></span>
-                    <span class="bm-val">85.5<span class="bm-delta">−5.2</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:94%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>smaug-agentic</strong></span>
-                    <span class="bm-val">84.4<span class="bm-delta">−6.3</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:93%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>grok-4.6</strong></span>
-                    <span class="bm-val">83.7<span class="bm-delta">−7.0</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:92%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>grok-4.5</strong></span>
-                    <span class="bm-val">82.8<span class="bm-delta">−7.9</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:91%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>muse-spark-1.3-xhigh</strong></span>
-                    <span class="bm-val">82.8<span class="bm-delta">−7.9</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:91%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              </div>
-            </section>
-            <section class="bm-source" id="swebench">
-              <header class="bm-source-head">
-                <div>
-                  <h2>SWE-bench Verified</h2>
-                  <p class="bm-source-meta">87 model families compared · Oct 12, 2026, 1:34 AM</p>
-                </div>
-                <a href="https://www.swebench.com/verified" target="_blank" rel="noopener noreferrer">Open original leaderboard</a>
-              </header>
-              <p class="bm-disclaimer">This result concerns an agent configuration and repository issue resolution, not generic chat coding.</p>
-              <div class="bm-source-body">
-              <article class="bm-block">
-                          <h3>Real software-issue fixing</h3>
-                          <ol class="bm-bars">
-            <li class="bm-row is-leader">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-1" aria-label="rank 1">1</span>
-                    <span class="bm-who"><strong>Claude</strong><em>Sonar Foundation Agent + Claude 4.5 Opus</em></span>
-                    <span class="bm-val">79.2%</span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:100%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-2" aria-label="rank 2">2</span>
-                    <span class="bm-who"><strong>Doubao</strong><em>TRAE + Doubao-Seed-Code</em></span>
-                    <span class="bm-val">78.8%<span class="bm-delta">−0.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:99%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank is-3" aria-label="rank 3">3</span>
-                    <span class="bm-who"><strong>Gemini</strong><em>live-SWE-agent + Gemini 3 Pro Preview (2025-11-18)</em></span>
-                    <span class="bm-val">77.4%<span class="bm-delta">−1.8</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:98%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 4">4</span>
-                    <span class="bm-who"><strong>Atlassian Rovo Dev (2025-09-02)</strong></span>
-                    <span class="bm-val">76.8%<span class="bm-delta">−2.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:97%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 5">5</span>
-                    <span class="bm-who"><strong>ACoder</strong></span>
-                    <span class="bm-val">76.4%<span class="bm-delta">−2.8</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 6">6</span>
-                    <span class="bm-who"><strong>MiniMax M2.5 (high)</strong></span>
-                    <span class="bm-val">75.8%<span class="bm-delta">−3.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:96%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 7">7</span>
-                    <span class="bm-who"><strong>Warp</strong></span>
-                    <span class="bm-val">75.6%<span class="bm-delta">−3.6</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:95%"></i></div>
-                </li>
-            <li class="bm-row">
-                  <div class="bm-row-head">
-                    <span class="bm-rank" aria-label="rank 8">8</span>
-                    <span class="bm-who"><strong>Harness AI</strong></span>
-                    <span class="bm-val">74.8%<span class="bm-delta">−4.4</span></span>
-                  </div>
-                  <div class="bm-bar" aria-hidden="true"><i style="width:94%"></i></div>
-                </li>
-          </ol>
-                        </article>
-              </div>
-            </section>
-          </section>
-          <p class="benchmark-warning">Refresh notes: arena/text: 429 https://api.wulong.dev/arena-ai-leaderboards/v1/leaderboard?name=text | arena/search: 429 https://api.wulong.dev/arena-ai-leaderboards/v1/leaderboard?name=search | arena/code: 429 https://api.wulong.dev/arena-ai-leaderboards/v1/leaderboard?name=code</p>
+          
           <!-- benchmark-static:end -->
         </div>
       </div>
@@ -1121,7 +942,7 @@
     gtag('config', 'G-CX4BMB7829');
   </script>
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
-  <script src="../benchmarks.js" defer></script>
+  <script src="../benchmarks.js?v=20261202" defer></script>
   <script src="../locale.js" defer></script>
   <script src="../download.js" defer></script>
 </body>

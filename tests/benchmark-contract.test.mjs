@@ -41,16 +41,54 @@ test('English and Chinese benchmark pages are paired and explain limits', async 
   assert.doesNotMatch(script, /overallScore|combinedScore|totalScore/);
 });
 
-test('scheduled refresh preserves source provenance and runs daily', async () => {
+test('scheduled refresh preserves source provenance and runs every Friday 08:00 UTC+8', async () => {
   const [workflow, refresh] = await Promise.all([
     projectFile('.github/workflows/refresh-benchmarks.yml'),
     projectFile('benchmarks/refresh.mjs'),
   ]);
 
-  assert.match(workflow, /cron:/);
+  assert.match(workflow, /cron:\s*'0 0 \* \* 5'/);
   assert.match(workflow, /node benchmarks\/refresh\.mjs/);
+  assert.match(workflow, /node seo\/generate\.mjs/);
+  assert.match(workflow, /npm test/);
+  assert.match(workflow, /ai-chat-comparison/);
   assert.match(refresh, /Keeping \$\{LATEST_PATH\}/);
   assert.match(refresh, /sourceUrl/);
   assert.match(refresh, /isValidSnapshot/);
   assert.match(refresh, /renderBenchmarkPages/);
+});
+
+test('snapshot covers all 3 official sources and all 11 launcher models with clean scores', async () => {
+  const [snapshotRaw, enCompare, zhCompare, enBench, zhBench] = await Promise.all([
+    projectFile('benchmarks/data/latest.json'),
+    projectFile('ai-chat-comparison/index.html'),
+    projectFile('zh/compare/index.html'),
+    projectFile('benchmarks/index.html'),
+    projectFile('zh/benchmarks/index.html'),
+  ]);
+  const snapshot = JSON.parse(snapshotRaw);
+
+  const sourceIds = new Set(snapshot.records.map((r) => r.source));
+  assert.deepEqual([...sourceIds].sort(), ['arena', 'livebench', 'swebench']);
+
+  const products = new Set(snapshot.records.map((r) => r.product).filter(Boolean));
+  for (const product of ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', 'Kimi', 'Qwen', 'Doubao', 'GLM', 'Yuanbao', 'Wenxin']) {
+    assert.ok(products.has(product), `Expected snapshot to include launcher product ${product}`);
+  }
+
+  for (const [name, html] of [
+    ['ai-chat-comparison/index.html', enCompare],
+    ['zh/compare/index.html', zhCompare],
+    ['benchmarks/index.html', enBench],
+    ['zh/benchmarks/index.html', zhBench],
+  ]) {
+    assert.doesNotMatch(html, /\d+\.\d{5,}/, `${name} should not contain unformatted long float scores`);
+  }
+
+  for (const html of [enCompare, zhCompare]) {
+    assert.match(html, /data-cmp-sort-table/);
+    assert.match(html, /data-cmp-lb-root/);
+    assert.match(html, /data-cmp-vs-root/);
+    assert.match(html, /compare-interactive\.js/);
+  }
 });

@@ -15,56 +15,75 @@ export const PRODUCT_BY_MODEL_ID = {
   claude: 'Claude',
   gemini: 'Gemini',
   deepseek: 'DeepSeek',
-  qwen: 'Qwen',
+  grok: 'Grok',
   kimi: 'Kimi',
-  glm: 'GLM',
+  qwen: 'Qwen',
   doubao: 'Doubao',
+  glm: 'GLM',
+  yuanbao: 'Yuanbao',
   wenxin: 'Wenxin',
 };
 
-/**
- * Launcher products the public snapshot does not map to any benchmark family
- * yet. They are named here so the hub can show them as unmeasured rows instead
- * of dropping them or printing a raw id.
- */
 const FALLBACK_PRODUCT_NAME = {
   grok: 'Grok',
   yuanbao: 'Tencent Yuanbao',
 };
 
-const CATEGORY_LABEL = {
-  text: { en: 'general chat preference', zh: '通用对话偏好' },
-  search: { en: 'search-style preference', zh: '搜索类偏好' },
-  code: { en: 'coding preference', zh: '编程偏好' },
-  Verified: { en: 'real software-issue fixing', zh: '真实软件问题修复' },
-  'Agentic Coding': { en: 'agentic coding', zh: '智能体编程' },
-  Coding: { en: 'coding tasks', zh: '编程任务' },
-  Mathematics: { en: 'mathematics', zh: '数学' },
-  Reasoning: { en: 'reasoning', zh: '推理' },
-  'Data Analysis': { en: 'data analysis', zh: '数据分析' },
-  'Instruction Following': { en: 'instruction following', zh: '指令遵循' },
-  Language: { en: 'language tasks', zh: '语言任务' },
+export const CATEGORY_LABEL = {
+  text: { en: 'General chat preference', zh: '通用对话偏好' },
+  code: { en: 'Coding preference', zh: '编程偏好' },
+  webdev: { en: 'WebDev coding', zh: 'Web 开发偏好' },
+  search: { en: 'Search-style preference', zh: '搜索问答偏好' },
+  vision: { en: 'Vision & multimodal', zh: '视觉多模态偏好' },
+  Verified: { en: 'Real software-issue fixing', zh: '真实软件问题修复' },
+  'Long Agentic': { en: 'Long-horizon agentic', zh: '长程智能体' },
+  'Agentic Coding': { en: 'Agentic coding', zh: '智能体编程' },
+  Coding: { en: 'Coding tasks', zh: '编程任务' },
+  Reasoning: { en: 'Reasoning', zh: '逻辑推理' },
+  Research: { en: 'Deep research', zh: '深度研究' },
+  'Data Analysis': { en: 'Data analysis', zh: '数据分析' },
+  Browser: { en: 'Browser use', zh: '浏览器操作' },
+  Design: { en: 'Design & UI', zh: '界面设计' },
+  Mathematics: { en: 'Mathematics', zh: '数学' },
+  'Instruction Following': { en: 'Instruction following', zh: '指令遵循' },
+  Language: { en: 'Language tasks', zh: '语言任务' },
 };
+
+export const CATEGORY_ORDER_LIST = [
+  'arena::text',
+  'arena::code',
+  'arena::webdev',
+  'arena::search',
+  'arena::vision',
+  'livebench::Coding',
+  'livebench::Reasoning',
+  'livebench::Long Agentic',
+  'livebench::Research',
+  'livebench::Data Analysis',
+  'livebench::Browser',
+  'livebench::Design',
+  'swebench::Verified',
+];
 
 const SOURCE_PLAIN = {
   arena: {
-    en: 'Arena asks people to pick the better answer without knowing which model wrote it. A higher Elo means more preference votes in that category—not an overall product ranking.',
-    zh: 'Arena 让用户在不知道模型身份的情况下选出更好的回答。Elo 越高，说明该类别里偏好票越多——并不等于产品的全面最优。',
+    en: 'Arena asks people to pick the better answer without knowing which model wrote it. A higher Elo means more human preference votes in that category—not an overall product ranking.',
+    zh: 'Arena 让用户在不知道模型身份的情况下盲选更好的回答。Elo 越高，说明该类别里人工偏好票越多——并不等于产品的全面最优。',
   },
   swebench: {
     en: 'SWE-bench Verified measures how often an AI coding setup can fix real GitHub issues. A higher resolved percentage means more issues were fixed in that specific test setup.',
     zh: 'SWE-bench Verified 衡量 AI 编程系统修好真实 GitHub 问题的比例。解决率越高，说明在该次测试设置中修好的问题越多。',
   },
   livebench: {
-    en: 'LiveBench scores models on regularly refreshed objective tasks. Higher category scores mean better measured performance on that task type—not a universal ranking.',
-    zh: 'LiveBench 用定期更新的客观题目给模型打分。类别分数越高，说明该类任务上的测量表现更好——并不构成通用总排名。',
+    en: 'LiveBench 2.0 scores models on regularly refreshed, contamination-free objective tasks (0–100 scale). Higher category scores mean better measured performance on that task type—not a universal ranking.',
+    zh: 'LiveBench 2.0 用定期更新、防污染的客观题目按 0–100 分给模型打分。类别分数越高，说明该类任务上的测量表现更好——并不构成通用总排名。',
   },
 };
 
 let cachedSnapshot = null;
 
-export function loadBenchmarkSnapshot() {
-  if (cachedSnapshot) return cachedSnapshot;
+export function loadBenchmarkSnapshot(forceReload = false) {
+  if (cachedSnapshot && !forceReload) return cachedSnapshot;
   if (!existsSync(LATEST)) return null;
   cachedSnapshot = JSON.parse(readFileSync(LATEST, 'utf8'));
   return cachedSnapshot;
@@ -74,18 +93,37 @@ function productKeys(modelIds) {
   return modelIds.map((id) => PRODUCT_BY_MODEL_ID[id]).filter(Boolean);
 }
 
+function sortGroups(groups) {
+  return groups.sort((a, b) => {
+    const ka = `${a.source}::${a.category}`;
+    const kb = `${b.source}::${b.category}`;
+    const ia = CATEGORY_ORDER_LIST.indexOf(ka);
+    const ib = CATEGORY_ORDER_LIST.indexOf(kb);
+    if (ia !== -1 || ib !== -1) {
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    }
+    return a.source.localeCompare(b.source) || a.category.localeCompare(b.category);
+  });
+}
+
+function isBetterRecord(candidate, current) {
+  if (!current) return true;
+  if (candidate.score !== current.score) return candidate.score > current.score;
+  return candidate.rank < current.rank;
+}
+
 /**
  * Map editorial focus areas to public benchmark categories that are relevant
  * enough to show on the page. Unrelated categories (e.g. SWE-bench on an HR
  * guide) dilute usefulness and confuse searchers.
  */
 const FOCUS_CATEGORY_ALLOWLIST = {
-  coding: new Set(['code', 'Verified', 'Coding', 'Agentic Coding']),
-  writing: new Set(['text', 'Language']),
-  reasoning: new Set(['text', 'Reasoning', 'Mathematics']),
-  research: new Set(['search', 'text', 'Reasoning', 'Data Analysis']),
-  business: new Set(['text', 'search']),
-  students: new Set(['text', 'search', 'Instruction Following', 'Reasoning']),
+  coding: new Set(['code', 'webdev', 'Verified', 'Coding', 'Long Agentic', 'Agentic Coding']),
+  writing: new Set(['text', 'Research', 'Design', 'Language']),
+  reasoning: new Set(['text', 'Reasoning', 'Research', 'Mathematics']),
+  research: new Set(['search', 'text', 'Research', 'Reasoning', 'Data Analysis']),
+  business: new Set(['text', 'search', 'Data Analysis', 'Research']),
+  students: new Set(['text', 'search', 'Reasoning', 'Research', 'Instruction Following']),
 };
 
 export function sharedBenchmarkGroups(modelIds, { focus } = {}) {
@@ -96,36 +134,37 @@ export function sharedBenchmarkGroups(modelIds, { focus } = {}) {
 
   const buckets = new Map();
   for (const record of snapshot.records) {
-    const product = record.product || resolveProduct(record.modelExactName);
+    const product = record.product || resolveProduct(record.modelExactName, record.organization);
     if (!product || !products.includes(product)) continue;
     const key = `${record.source}::${record.category}`;
     if (!buckets.has(key)) buckets.set(key, new Map());
     const byProduct = buckets.get(key);
     const previous = byProduct.get(product);
-    if (!previous || record.rank < previous.rank) byProduct.set(product, { ...record, product });
+    if (isBetterRecord(record, previous)) byProduct.set(product, { ...record, product });
   }
 
   const groups = [];
   for (const [key, byProduct] of buckets) {
     if (products.every((product) => byProduct.has(product))) {
       const [source, category] = key.split('::');
+      const rows = products.map((product) => byProduct.get(product));
       groups.push({
         source,
         category,
         label: CATEGORY_LABEL[category] || { en: category, zh: category },
         plain: SOURCE_PLAIN[source] || { en: '', zh: '' },
         retrievedAt: snapshot.retrievedAt,
-        sourceUrl: byProduct.get(products[0]).sourceUrl,
-        rows: products.map((product) => byProduct.get(product)),
+        publishedAt: rows.map((r) => r.publishedAt).filter(Boolean).sort().at(-1) || null,
+        sourceUrl: rows[0].sourceUrl,
+        rows,
       });
     }
   }
 
-  const sorted = groups.sort((a, b) => a.source.localeCompare(b.source) || a.category.localeCompare(b.category));
+  const sorted = sortGroups(groups);
   const allow = FOCUS_CATEGORY_ALLOWLIST[focus];
   if (!allow) return sorted;
   const filtered = sorted.filter((group) => allow.has(group.category));
-  // Prefer focus-relevant evidence; fall back to general chat preference, then unfiltered.
   if (filtered.length) return filtered;
   const chatOnly = sorted.filter((group) => group.category === 'text');
   return chatOnly.length ? chatOnly : sorted;
@@ -138,41 +177,35 @@ export function hasSharedBenchmarkData(modelIds) {
 /**
  * Coverage matrix for the model-comparison hub: one row per launcher model,
  * one column per public test category that at least `minModels` products
- * appear in. A cell is either the best-scoring configuration that product has
- * in that category (score, rank, exact version) or null when the snapshot has
- * no result for it.
- *
- * The nulls are the point: the hub must show which of the eleven web apps have
- * public evidence and which do not, instead of inventing a "best overall" row
- * for products nobody has measured. `coverage` counts the tests a product is
- * actually present in.
+ * appear in. Rows are sorted by Arena General Chat Elo (or test wins & coverage).
  */
 export function modelCoverageMatrix(modelIds, minModels = 4) {
   const groups = launcherBenchmarkGroups(modelIds, minModels);
-  // The hub lists every launcher entry, including the ones with no public
-  // benchmark mapping yet—those rows are the honest "no public evidence" line.
   const products = modelIds.map((id) => PRODUCT_BY_MODEL_ID[id] || FALLBACK_PRODUCT_NAME[id] || id);
+  const bestByColumn = groups.map((group) => Math.max(...group.rows.map((row) => row.score)));
+
   const rows = modelIds.map((id, index) => {
     const product = products[index];
     const cells = groups.map((group) => {
       const candidates = group.rows.filter((row) => row.product === product);
       if (!candidates.length) return null;
-      return candidates.reduce((best, row) => (
-        !best || row.score > best.score || (row.score === best.score && row.rank < best.rank) ? row : best
-      ), null);
+      return candidates.reduce((best, row) => (isBetterRecord(row, best) ? row : best), null);
     });
+    const arenaTextIdx = groups.findIndex((g) => g.source === 'arena' && g.category === 'text');
+    const arenaScore = arenaTextIdx >= 0 && cells[arenaTextIdx] ? cells[arenaTextIdx].score : -1;
     return {
       id,
       product,
       cells,
+      arenaScore,
       coverage: cells.filter(Boolean).length,
-      wins: cells.filter((cell, index) => {
-        if (!cell) return false;
-        const best = Math.max(...groups[index].rows.map((row) => row.score));
-        return cell.score === best;
-      }).length,
+      wins: cells.filter((cell, colIndex) => cell && cell.score === bestByColumn[colIndex]).length,
     };
   });
+
+  // Sort by Arena General Chat Elo (descending), then wins, then coverage
+  rows.sort((a, b) => b.arenaScore - a.arenaScore || b.wins - a.wins || b.coverage - a.coverage);
+
   return {
     tests: groups.map((group) => ({
       source: group.source,
@@ -180,6 +213,7 @@ export function modelCoverageMatrix(modelIds, minModels = 4) {
       label: group.label,
       unit: group.rows[0]?.unit || '',
       retrievedAt: group.retrievedAt,
+      publishedAt: group.publishedAt,
       sourceUrl: group.sourceUrl,
     })),
     rows,
@@ -199,10 +233,8 @@ function snapshotRetrievedAt(groups) {
 }
 
 /**
- * Benchmark groups for the full launcher set. Unlike sharedBenchmarkGroups,
- * a category is kept when at least `minModels` of the products have a public
- * result in it—models without a result in that test are simply omitted from
- * the table. Used by the AI chat comparison overview page.
+ * Benchmark groups for the full launcher set. A category is kept when at least
+ * `minModels` of the products have a public result in it.
  */
 export function launcherBenchmarkGroups(modelIds, minModels = 4) {
   const snapshot = loadBenchmarkSnapshot();
@@ -212,29 +244,30 @@ export function launcherBenchmarkGroups(modelIds, minModels = 4) {
 
   const buckets = new Map();
   for (const record of snapshot.records) {
-    const product = record.product || resolveProduct(record.modelExactName);
+    const product = record.product || resolveProduct(record.modelExactName, record.organization);
     if (!product || !products.includes(product)) continue;
     const key = `${record.source}::${record.category}`;
     if (!buckets.has(key)) buckets.set(key, new Map());
     const byProduct = buckets.get(key);
     const previous = byProduct.get(product);
-    if (!previous || record.rank < previous.rank) byProduct.set(product, { ...record, product });
+    if (isBetterRecord(record, previous)) byProduct.set(product, { ...record, product });
   }
 
   const groups = [];
   for (const [key, byProduct] of buckets) {
     if (byProduct.size < minModels) continue;
     const [source, category] = key.split('::');
+    const rows = [...byProduct.values()].sort((a, b) => b.score - a.score || a.rank - b.rank);
     groups.push({
       source,
       category,
       label: CATEGORY_LABEL[category] || { en: category, zh: category },
       plain: SOURCE_PLAIN[source] || { en: '', zh: '' },
       retrievedAt: snapshot.retrievedAt,
-      sourceUrl: [...byProduct.values()][0].sourceUrl,
-      rows: [...byProduct.values()],
+      publishedAt: rows.map((r) => r.publishedAt).filter(Boolean).sort().at(-1) || null,
+      sourceUrl: rows[0].sourceUrl,
+      rows,
     });
   }
-  const order = { swebench: 0, livebench: 1, arena: 2 };
-  return groups.sort((a, b) => (order[a.source] ?? 9) - (order[b.source] ?? 9) || a.category.localeCompare(b.category));
+  return sortGroups(groups);
 }

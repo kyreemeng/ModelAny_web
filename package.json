@@ -5,6 +5,7 @@
   "scripts": {
     "generate:seo": "node seo/generate.mjs",
     "render:benchmarks": "node benchmarks/render.mjs",
+    "refresh:benchmarks": "node benchmarks/refresh.mjs && node seo/generate.mjs",
     "test": "node --test"
   }
 }

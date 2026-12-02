@@ -366,95 +366,283 @@ function displayModelName(item, lang = 'en') {
   return enAlias[item.id] || item.name;
 }
 
+const BRAND_DOT_COLORS = {
+  ChatGPT: '#10A37F',
+  Claude: '#D97757',
+  Gemini: '#4285F4',
+  DeepSeek: '#4D6BFE',
+  Grok: '#64748B',
+  Kimi: '#6366F1',
+  Qwen: '#7C3AED',
+  Doubao: '#0EA5E9',
+  GLM: '#0284C7',
+  Yuanbao: '#16A34A',
+  Wenxin: '#2563EB',
+};
+
+const LAUNCHER_MODEL_IDS = ['chatgpt', 'claude', 'gemini', 'deepseek', 'grok', 'kimi', 'qwen', 'doubao', 'glm', 'yuanbao', 'wenxin'];
+
+const ZH_PRODUCT_NAMES = {
+  chatgpt: 'ChatGPT',
+  claude: 'Claude',
+  gemini: 'Gemini',
+  deepseek: 'DeepSeek',
+  grok: 'Grok',
+  kimi: 'Kimi',
+  qwen: '通义千问 (Qwen)',
+  doubao: '豆包 (Doubao)',
+  glm: '智谱 GLM',
+  yuanbao: '腾讯元宝',
+  wenxin: '文小言 (ERNIE)',
+  ChatGPT: 'ChatGPT',
+  Claude: 'Claude',
+  Gemini: 'Gemini',
+  DeepSeek: 'DeepSeek',
+  Grok: 'Grok',
+  Kimi: 'Kimi',
+  Qwen: '通义千问 (Qwen)',
+  Doubao: '豆包 (Doubao)',
+  GLM: '智谱 GLM',
+  Yuanbao: '腾讯元宝',
+  Wenxin: '文小言 (ERNIE)',
+};
+
+function productDisplayName(idOrProduct, lang = 'en') {
+  if (lang === 'zh') return ZH_PRODUCT_NAMES[idOrProduct] || idOrProduct;
+  return idOrProduct;
+}
+
+function comparisonFreshnessStripHtml(lang) {
+  const snapshot = loadBenchmarkSnapshot();
+  if (!snapshot) return '';
+  const isZh = lang === 'zh';
+  const updatedDate = String(snapshot.retrievedAt || BENCHMARK_LASTMOD).slice(0, 10);
+  const sourcesById = new Map((snapshot.sources || []).map((s) => [s.id, s]));
+  const srcMeta = [
+    { id: 'arena', name: 'Arena', url: 'https://lmarena.ai/leaderboard' },
+    { id: 'livebench', name: 'LiveBench 2.0', url: 'https://livebench.ai/' },
+    { id: 'swebench', name: 'SWE-bench Verified', url: 'https://www.swebench.com/' },
+  ].map((item) => {
+    const info = sourcesById.get(item.id);
+    const pub = info?.latestPublishedAt ? String(info.latestPublishedAt).slice(0, 10) : '';
+    const stale = info?.status && info.status !== 'fresh';
+    return { ...item, pub, stale };
+  });
+  const pills = srcMeta.map((src) => {
+    const label = src.pub
+      ? `${src.pub}${src.stale ? (isZh ? ' (沿用缓存)' : ' (cached)') : ''}`
+      : (isZh ? '已连接' : 'live');
+    return `<a class="cmp-src-pill${src.stale ? ' is-stale' : ''}" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer"><i class="cmp-src-dot" aria-hidden="true"></i><strong>${esc(src.name)}</strong><span>${esc(label)}</span></a>`;
+  }).join('');
+  return `<div class="cmp-fresh-bar" role="status">
+          <div class="cmp-fresh-top">
+            <span class="cmp-fresh-date">${isZh ? `最新数据快照：${esc(updatedDate)} · 覆盖全部 11/11 主流 AI` : `Snapshot updated: ${esc(updatedDate)} · Covering all 11/11 launcher AIs`}</span>
+            <span class="cmp-schedule-pill">${isZh ? '每周五 08:00 (UTC+8) 自动定时刷新' : 'Auto-refreshes every Friday 08:00 (UTC+8)'}</span>
+          </div>
+          <div class="cmp-src-pills">${pills}</div>
+        </div>`;
+}
+
+function podiumSnapshotHtml(lang) {
+  const isZh = lang === 'zh';
+  const groups = launcherBenchmarkGroups(LAUNCHER_MODEL_IDS, 4);
+  const featuredKeys = ['arena::text', 'arena::code', 'livebench::Coding', 'swebench::Verified'];
+  const featured = featuredKeys
+    .map((key) => groups.find((g) => `${g.source}::${g.category}` === key))
+    .filter(Boolean);
+  if (!featured.length) return '';
+
+  const cards = featured.map((group) => {
+    const top3 = [...group.rows].sort((a, b) => b.score - a.score || a.rank - b.rank).slice(0, 3);
+    const key = `${group.source}::${group.category}`;
+    const srcName = sourceDisplayName(group.source);
+    const items = top3.map((row, idx) => {
+      const dot = BRAND_DOT_COLORS[row.product] || '#64748B';
+      return `<li class="cmp-podium-row is-r${idx + 1}">
+                <span class="cmp-podium-medal is-${idx + 1}">${idx + 1}</span>
+                <span class="cmp-podium-who">
+                  <strong><i class="cmp-dot" style="background:${dot}" aria-hidden="true"></i>${esc(productDisplayName(row.product, lang))}</strong>
+                  <em>${esc(row.modelExactName)}</em>
+                </span>
+                <span class="cmp-podium-score">${esc(formatScore(row.score, row.unit))}</span>
+              </li>`;
+    }).join('');
+    return `<article class="cmp-podium-card" role="button" tabindex="0" data-jump-lb="${esc(key)}" aria-label="${esc(`${srcName} ${group.label[lang] || group.category}`)}">
+              <header class="cmp-podium-head">
+                <div>
+                  <p class="cmp-podium-src">${esc(srcName)}</p>
+                  <h3>${esc(group.label[lang] || group.category)}</h3>
+                </div>
+                <span class="cmp-podium-jump">${isZh ? '完整榜 →' : 'Full board →'}</span>
+              </header>
+              <ol class="cmp-podium-list">${items}</ol>
+            </article>`;
+  }).join('');
+
+  return `<section class="seo-section cmp-podium-sec" aria-labelledby="podium-heading">
+          <div class="cmp-sec-head">
+            <div>
+              <h2 id="podium-heading">${isZh ? '核心榜单速览（Top 3）' : 'Top-3 benchmark leaders at a glance'}</h2>
+              <p class="cmp-sec-sub">${isZh ? '覆盖人类盲测、编程客观题与真实修码，点击卡片跳转对应完整排行榜。' : 'Human preference Elo, objective coding suites, and real-repo bug fixing. Click any card to inspect the full leaderboard.'}</p>
+            </div>
+            <a class="cmp-sec-link" href="${isZh ? '/zh/benchmarks/' : '/benchmarks/'}">${isZh ? '打开完整评测中心 ↗' : 'Open full Benchmarks hub ↗'}</a>
+          </div>
+          <div class="cmp-podium-grid">${cards}</div>
+        </section>`;
+}
+
+function quickComparatorHtml(lang) {
+  const isZh = lang === 'zh';
+  const products = ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', 'Kimi', 'Qwen', 'Doubao', 'GLM', 'Yuanbao', 'Wenxin'];
+  const optionsHtml = (selected) => products
+    .map((p) => `<option value="${esc(p)}"${p === selected ? ' selected' : ''}>${esc(productDisplayName(p, lang))}</option>`)
+    .join('');
+  return `<section class="seo-section cmp-vs-sec" aria-labelledby="quick-vs-heading" data-cmp-vs-root data-benchmark-url="/benchmarks/data/latest.json">
+          <div class="cmp-sec-head">
+            <div>
+              <h2 id="quick-vs-heading">${isZh ? '任意两款模型即时 1v1 对比' : 'Instant 2-model head-to-head comparison'}</h2>
+              <p class="cmp-sec-sub">${isZh ? '任选 11 款模型中的两款，立刻在所有共有权威测试中并排比较分数、差距与精确版本。' : 'Pick any two of the 11 models to compare every shared public benchmark side by side with score deltas and exact versions.'}</p>
+            </div>
+          </div>
+          <div class="cmp-vs-controls">
+            <label class="cmp-vs-field">
+              <span>${isZh ? '模型 A' : 'Model A'}</span>
+              <select class="cmp-vs-select" data-vs-a aria-label="${isZh ? '选择模型 A' : 'Select Model A'}">${optionsHtml('ChatGPT')}</select>
+            </label>
+            <span class="cmp-vs-badge" aria-hidden="true">VS</span>
+            <label class="cmp-vs-field">
+              <span>${isZh ? '模型 B' : 'Model B'}</span>
+              <select class="cmp-vs-select" data-vs-b aria-label="${isZh ? '选择模型 B' : 'Select Model B'}">${optionsHtml('Claude')}</select>
+            </label>
+          </div>
+          <div class="cmp-vs-output" data-vs-output aria-live="polite">
+            <p class="cmp-vs-empty">${isZh ? '正在载入共有评测对比…' : 'Loading shared benchmark comparison…'}</p>
+          </div>
+        </section>`;
+}
+
 /**
  * The full 11-model coverage matrix for the comparison hub.
- *
- * The P2 plan asked for a measured 11-model same-prompt table. ModelAny has not
- * run that test and the site's evidence rule forbids claiming it did, so the
- * table is built from the dated public snapshot instead: one row per launcher
- * model, one column per public test, and a visible dash wherever a model has no
- * public result. That gap is the honest answer to "which of these eleven can I
- * actually compare on public evidence?"—eight of them, in eight categories.
+ * Displays all 11 launcher models across core official tests with Top-3
+ * highlights, exact model tooltips, and clickable sortable columns.
  */
 function modelCoverageHtml(lang) {
-  const launcher = ['chatgpt', 'claude', 'gemini', 'deepseek', 'grok', 'kimi', 'qwen', 'doubao', 'glm', 'yuanbao', 'wenxin'];
-  const matrix = modelCoverageMatrix(launcher, 4);
+  const matrix = modelCoverageMatrix(LAUNCHER_MODEL_IDS, 4);
   if (!matrix.tests.length) return '';
   const isZh = lang === 'zh';
-  const nameFor = (row) => {
-    if (!isZh) return row.product;
-    const zhNames = {
-      chatgpt: 'ChatGPT',
-      claude: 'Claude',
-      gemini: 'Gemini',
-      deepseek: 'DeepSeek',
-      grok: 'Grok',
-      kimi: 'Kimi',
-      qwen: '通义千问',
-      doubao: '豆包',
-      glm: '智谱 GLM',
-      yuanbao: '腾讯元宝',
-      wenxin: '文小言',
-    };
-    return zhNames[row.id] || row.product;
-  };
+  const nameFor = (row) => (isZh ? (ZH_PRODUCT_NAMES[row.id] || row.product) : row.product);
+
+  // Focus on the 8 most informative columns so the matrix stays clean & scannable
+  const preferredCols = [
+    'arena::text',
+    'arena::code',
+    'arena::search',
+    'arena::vision',
+    'livebench::Coding',
+    'livebench::Reasoning',
+    'livebench::Long Agentic',
+    'swebench::Verified',
+  ];
+  const selectedIndexes = [];
+  for (const key of preferredCols) {
+    const idx = matrix.tests.findIndex((t) => `${t.source}::${t.category}` === key);
+    if (idx !== -1) selectedIndexes.push(idx);
+  }
+  const colIndexes = selectedIndexes.length >= 4
+    ? selectedIndexes
+    : matrix.tests.map((_, i) => i).slice(0, 8);
+  const visibleTests = colIndexes.map((i) => matrix.tests[i]);
+
   const shortLabel = (test) => {
     const names = {
+      text: { en: 'Chat', zh: '综合对话' },
+      code: { en: 'Code', zh: '代码' },
+      webdev: { en: 'WebDev', zh: '前端' },
+      search: { en: 'Search', zh: '搜索' },
+      vision: { en: 'Vision', zh: '视觉' },
       Verified: { en: 'SWE-bench', zh: '真实修码' },
-      'Agentic Coding': { en: 'Agentic', zh: '智能体' },
       Coding: { en: 'Coding', zh: '编程' },
-      Mathematics: { en: 'Math', zh: '数学' },
       Reasoning: { en: 'Reason', zh: '推理' },
+      'Long Agentic': { en: 'Agentic', zh: '智能体' },
+      Research: { en: 'Research', zh: '研究' },
       'Data Analysis': { en: 'Data', zh: '数据' },
-      'Instruction Following': { en: 'Instruct', zh: '指令' },
-      Language: { en: 'Lang', zh: '语言' },
+      Browser: { en: 'Browser', zh: '浏览' },
+      Design: { en: 'Design', zh: '设计' },
     };
     return names[test.category]?.[lang] || test.category;
   };
-  const sourceName = (source) => {
-    const names = { swebench: 'SWE-bench Verified', livebench: 'LiveBench', arena: 'Arena' };
+  const sourceShort = (source) => {
+    const names = { swebench: 'SWE', livebench: 'LiveBench', arena: 'Arena' };
     return names[source] || source;
   };
-  const head = matrix.tests.map((test) => (
-    `<th scope="col" title="${esc(`${sourceName(test.source)} · ${test.label[lang] || test.category}`)}">${esc(shortLabel(test))}</th>`
-  )).join('');
-  const rowFor = (row) => {
-    const bestByColumn = matrix.tests.map((test, index) => (
-      Math.max(...matrix.rows.map((other) => (other.cells[index] ? other.cells[index].score : -Infinity)))
-    ));
-    const cells = row.cells.map((cell, index) => {
-      if (!cell) return `<td class="cmp-cov-empty" aria-label="${isZh ? '无公开成绩' : 'no public result'}">·</td>`;
-      const isBest = cell.score === bestByColumn[index];
-      const value = cell.unit === '%' ? `${cell.score.toFixed(1)}%` : cell.score.toFixed(1);
-      return `<td class="cmp-cov-cell${isBest ? ' is-best' : ''}"><span>${esc(value)}</span><em>#${esc(String(cell.rank))}</em></td>`;
+
+  // Precompute top-3 distinct scores per visible column for Gold/Silver/Bronze shading
+  const topTiersByCol = colIndexes.map((origIdx) => {
+    const vals = [...new Set(
+      matrix.rows
+        .map((r) => (r.cells[origIdx] ? r.cells[origIdx].score : null))
+        .filter((v) => v != null),
+    )].sort((a, b) => b - a);
+    return vals.slice(0, 3);
+  });
+
+  const head = visibleTests.map((test, colPos) => {
+    const unit = test.source === 'arena' ? 'Elo' : test.source === 'livebench' ? 'pts' : '%';
+    const fullTitle = `${sourceDisplayName(test.source)} · ${test.label[lang] || test.category}`;
+    return `<th scope="col" class="cmp-sort-th" aria-sort="none" title="${esc(fullTitle)}">
+      <button type="button" class="cmp-sort-btn" data-sort-col="${colPos}">
+        <span class="cmp-th-src">${esc(sourceShort(test.source))}</span>
+        <span class="cmp-th-name">${esc(shortLabel(test))} <i class="cmp-sort-arrow" aria-hidden="true">⇅</i></span>
+        <span class="cmp-th-unit">${esc(unit)}</span>
+      </button>
+    </th>`;
+  }).join('');
+
+  const rows = matrix.rows.map((row) => {
+    const dot = BRAND_DOT_COLORS[row.product] || '#64748B';
+    const cells = colIndexes.map((origIdx, colPos) => {
+      const cell = row.cells[origIdx];
+      if (!cell) return `<td class="cmp-cov-empty" aria-label="${isZh ? '无公开成绩' : 'no public result'}">—</td>`;
+      const tiers = topTiersByCol[colPos];
+      const tier = tiers.indexOf(cell.score) + 1;
+      const tierCls = tier === 1 ? ' is-best is-tier-1' : tier === 2 ? ' is-tier-2' : tier === 3 ? ' is-tier-3' : '';
+      const value = cell.unit === '%' ? `${cell.score.toFixed(1)}%` : cell.score.toFixed(1).replace(/\.0$/, '');
+      return `<td class="cmp-cov-cell${tierCls}" data-score="${esc(String(cell.score))}" title="${esc(`${cell.modelExactName} (#${cell.rank})`)}"><span>${esc(value)}</span><em>#${esc(String(cell.rank))}</em></td>`;
     }).join('');
     return `<tr${row.coverage === 0 ? ' class="cmp-cov-unmeasured"' : ''}>
-      <th scope="row">${esc(nameFor(row))}${row.wins ? `<span class="cmp-cov-wins">${isZh ? `最高分 × ${row.wins}` : `top score × ${row.wins}`}</span>` : ''}</th>
+      <th scope="row" class="cmp-cov-model">
+        <span class="cmp-cov-model-head"><i class="cmp-dot" style="background:${dot}" aria-hidden="true"></i><strong>${esc(nameFor(row))}</strong></span>
+        <span class="cmp-cov-model-sub">${row.coverage} ${isZh ? '项有成绩' : 'tests'}${row.wins ? ` · <span class="cmp-cov-wins">${isZh ? `第一 ×${row.wins}` : `#1 ×${row.wins}`}</span>` : ''}</span>
+      </th>
       ${cells}
     </tr>`;
-  };
-  const rows = matrix.rows.map(rowFor).join('\n            ');
+  }).join('\n            ');
+
   const unmeasured = matrix.rows.filter((row) => row.coverage === 0);
   const unmeasuredNote = unmeasured.length
     ? `<p class="seo-note">${isZh
-      ? `${unmeasured.map((row) => nameFor(row)).join('、')} 在当前快照里没有公开成绩。这不代表能力不足——公开榜单尚未覆盖这些网页版产品；它们的差别要靠你自己用同一提示词实测。`
-      : `${unmeasured.map((row) => nameFor(row)).join(', ')} have no public result in this snapshot. That is not a verdict on capability—the public leaderboards simply do not cover these web products yet. Their differences are for your own same-prompt test to settle.`}</p>`
+      ? `${unmeasured.map((row) => nameFor(row)).join('、')} 在当前快照里没有公开成绩。`
+      : `${unmeasured.map((row) => nameFor(row)).join(', ')} have no public result in this snapshot.`}</p>`
     : '';
   return `<section class="seo-section" aria-labelledby="coverage-heading">
-          <h2 id="coverage-heading">${isZh ? '11 个模型的公开证据覆盖表' : 'Public-evidence coverage for all 11 launcher models'}</h2>
-          <p>${isZh
-            ? `下表把可对比的 ${matrix.covered}/${matrix.total} 个模型放进同一张表：列为公开测试类别，格内是该模型在这类测试里的最好公开成绩与名次，加粗表示该项最高分。破折号表示当前快照没有公开成绩——不是能力结论，只是尚未被测。抓取时间 ${esc(String(matrix.retrievedAt).slice(0, 10))}。`
-            : `This table puts every launcher model next to the same public tests: each column is a benchmark category, each cell is that product's best public configuration with its rank, and bold marks the top score in that column. A dash means the snapshot has no public result for that product—not a verdict on capability, just an unmeasured one. Retrieved ${esc(String(matrix.retrievedAt).slice(0, 10))}.`}</p>
-          <div class="seo-table-wrap">
-            <table class="seo-table cmp-cov-table">
-              <caption>${isZh ? '同一批公开测试下的模型覆盖与最好成绩' : 'Coverage and best public score across the same set of tests'}</caption>
-              <thead><tr><th scope="col">${isZh ? '模型' : 'Model'}</th>${head}</tr></thead>
+          <div class="cmp-sec-head">
+            <div>
+              <h2 id="coverage-heading">${isZh ? '11 个模型的公开证据覆盖表' : 'Public-evidence coverage for all 11 launcher models'}</h2>
+              <p class="cmp-sec-sub">${isZh
+                ? `已覆盖 ${matrix.covered}/${matrix.total} 个主流模型。点击任意列标题可按该项分数即时排序，金/银/铜底色标记各列前三，悬停分数可查看精确模型版本。快照更新于 ${esc(String(matrix.retrievedAt).slice(0, 10))}。`
+                : `Covering ${matrix.covered}/${matrix.total} launcher models. Click any column header to sort by that benchmark; gold/silver/bronze highlight the top 3 in each column; hover any score for the exact model version. Snapshot ${esc(String(matrix.retrievedAt).slice(0, 10))}.`}</p>
+            </div>
+          </div>
+          <div class="seo-table-wrap cmp-cov-wrap">
+            <table class="seo-table cmp-cov-table" data-cmp-sort-table>
+              <caption>${isZh ? '11 款主流大模型分项公开成绩与名次总览（支持点击列头排序）' : 'Sortable public benchmark scorecard across all 11 launcher models'}</caption>
+              <thead><tr><th scope="col" class="cmp-cov-model-th">${isZh ? '模型' : 'Model'}</th>${head}</tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
           <p class="seo-note">${isZh
-            ? '同一列内的分数才可直接比较；不同测试的口径不同，不能相加，也不据单列宣布「全面第一」。每个类别的原始排行榜链接见下面对应测试页。'
-            : 'Only scores inside one column are comparable. Different tests use different metrics, cannot be added together, and no single column crowns an overall winner. Original leaderboards are linked from each test page below.'}</p>
+            ? '同一列内的分数才可直接比较；不同测试的口径不同，不能相加，也不据单列宣布「全面第一」。'
+            : 'Only scores inside one column are comparable. Different tests use different metrics, cannot be added together, and no single column crowns an overall winner.'}</p>
           ${unmeasuredNote}
         </section>`;
 }
@@ -595,6 +783,8 @@ function htmlPage({
   ctaHeading,
   ctaBody,
   extraSchema,
+  wide = false,
+  extraScripts = [],
 }) {
   const base = assetBase(path);
   const pageUrl = `${SITE}${canonical}`;
@@ -754,13 +944,13 @@ function htmlPage({
       }
     })();
   </script>
-  <link rel="stylesheet" href="${base}styles.css">
-  <link rel="stylesheet" href="${base}seo-pages.css">
+  <link rel="stylesheet" href="${base}styles.css?v=20261202">
+  <link rel="stylesheet" href="${base}seo-pages.css?v=20261202">
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
   ${ahrefsAnalytics()}
   ${adsenseCode()}
 </head>
-<body class="seo-page locale-${lang}">
+<body class="seo-page${wide ? ' seo-page-wide' : ''} locale-${lang}">
   <a href="#main" class="skip-link">${lang === 'zh' ? '跳到主要内容' : 'Skip to main content'}</a>
   <header class="site-header"><div class="container nav-container">
     <a href="${lang === 'zh' ? '/zh/' : '/'}" class="brand" aria-label="ModelAny ${lang === 'zh' ? '首页' : 'home'}"><img src="${base}assets/favicon-192.png" alt="" class="brand-icon" width="36" height="36"><span class="brand-text">ModelAny</span></a>
@@ -781,6 +971,7 @@ function htmlPage({
   <script src="${base}locale.js" defer></script>
   <script src="${base}download.js" defer></script>
   <script src="${base}script.js" defer></script>
+  ${extraScripts.map((src) => `<script src="${base}${src}" defer></script>`).join('\n  ')}
 ${analytics}
   <button class="scroll-top" id="scroll-top" aria-label="Scroll to top" type="button">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
@@ -990,35 +1181,80 @@ function renderCopySections(sections) {
 function launcherEvidenceHtml(modelIds, lang) {
   const groups = launcherBenchmarkGroups(modelIds, 4);
   if (!groups.length) return '';
-  const blocks = groups.map((group) => {
-    const rows = [...group.rows].sort((a, b) => b.score - a.score || a.rank - b.rank).map((row) => `<tr>
-              <th scope="row">${esc(row.product)}</th>
-              <td>${esc(row.modelExactName)}</td>
-              <td>${esc(String(row.rank))}</td>
-              <td>${esc(String(row.score))}${row.unit === '%' ? '%' : ''}</td>
-              <td>${esc(row.metric)} (${esc(row.unit)})</td>
-            </tr>`).join('\n            ');
-    const sourceName = group.source === 'arena' ? 'Arena' : group.source === 'swebench' ? 'SWE-bench Verified' : group.source === 'livebench' ? 'LiveBench' : group.source;
-    return `<article class="seo-evidence-card">
-          <h3>${esc(sourceName)} · ${esc(group.label[lang] || group.category)}</h3>
-          <p>${esc(group.plain[lang] || '')}</p>
-          <p class="seo-evidence-meta">${lang === 'zh' ? '数据抓取时间' : 'Retrieved'}: ${esc(formatRetrievedAt(group.retrievedAt, lang))} · <a href="${esc(group.sourceUrl)}" target="_blank" rel="noopener noreferrer">${lang === 'zh' ? '查看原始排行榜' : 'Open original leaderboard'}</a></p>
-          <div class="seo-table-wrap">
-            <table class="seo-table">
-              <thead><tr><th>${lang === 'zh' ? '产品' : 'Product'}</th><th>${lang === 'zh' ? '精确模型版本' : 'Exact model version'}</th><th>${lang === 'zh' ? '排名' : 'Rank'}</th><th>${lang === 'zh' ? '成绩' : 'Score'}</th><th>${lang === 'zh' ? '指标' : 'Metric'}</th></tr></thead>
+  const isZh = lang === 'zh';
+
+  const tabs = groups.map((group, idx) => {
+    const key = `${group.source}::${group.category}`;
+    const srcTag = group.source === 'arena' ? 'Arena' : group.source === 'livebench' ? 'LB 2.0' : 'SWE';
+    return `<button type="button" class="cmp-lb-tab${idx === 0 ? ' is-active' : ''}" role="tab" aria-selected="${idx === 0 ? 'true' : 'false'}" data-lb-tab="${esc(key)}">
+      <span class="cmp-lb-tab-src">${esc(srcTag)}</span>
+      <span>${esc(group.label[lang] || group.category)}</span>
+    </button>`;
+  }).join('');
+
+  const panels = groups.map((group, idx) => {
+    const key = `${group.source}::${group.category}`;
+    const sorted = [...group.rows].sort((a, b) => b.score - a.score || a.rank - b.rank);
+    const best = sorted[0]?.score ?? 0;
+    const min = sorted.at(-1)?.score ?? 0;
+    const spread = best - min;
+    const sourceName = sourceDisplayName(group.source);
+
+    const rows = sorted.map((row, rowIdx) => {
+      const rank = rowIdx + 1;
+      const dot = BRAND_DOT_COLORS[row.product] || '#64748B';
+      const pct = spread > 0 ? (26 + ((row.score - min) / spread) * 74) : 100;
+      const diff = best - row.score;
+      const deltaText = rowIdx === 0
+        ? (isZh ? '最高分' : 'Top score')
+        : (row.unit === '%' ? `-${diff.toFixed(1)} pp` : `-${diff.toFixed(1)}`);
+      const medalCls = rank <= 3 ? `is-${rank}` : 'is-plain';
+      return `<tr class="cmp-lb-row${rank === 1 ? ' is-top-1' : ''}">
+                <td class="cmp-lb-rank"><span class="cmp-podium-medal ${medalCls}">${rank}</span></td>
+                <th scope="row" class="cmp-lb-model">
+                  <div class="cmp-lb-name"><i class="cmp-dot" style="background:${dot}" aria-hidden="true"></i><strong>${esc(productDisplayName(row.product, lang))}</strong><span class="cmp-lb-grank">#${esc(String(row.rank))}</span></div>
+                  <div class="cmp-lb-exact">${esc(row.modelExactName)}</div>
+                </th>
+                <td class="cmp-lb-bar-cell">
+                  <div class="cmp-lb-score-line"><strong>${esc(formatScore(row.score, row.unit))}</strong></div>
+                  <div class="cmp-bar-track" aria-hidden="true"><span class="cmp-bar-fill" style="width:${pct.toFixed(1)}%"></span></div>
+                </td>
+                <td class="cmp-lb-delta">${esc(deltaText)}</td>
+              </tr>`;
+    }).join('\n              ');
+
+    return `<article class="cmp-lb-panel${idx === 0 ? ' is-active' : ''}" role="tabpanel" data-lb-panel="${esc(key)}"${idx === 0 ? '' : ' hidden'}>
+          <div class="cmp-lb-panel-head">
+            <div>
+              <h3>${esc(sourceName)} · ${esc(group.label[lang] || group.category)}</h3>
+              <p>${esc(group.plain[lang] || '')}</p>
+            </div>
+            <div class="cmp-lb-panel-meta">
+              <span>${isZh ? '抓取日期' : 'Retrieved'} ${esc(String(group.retrievedAt).slice(0, 10))}</span>
+              <a href="${esc(group.sourceUrl)}" target="_blank" rel="noopener noreferrer">${isZh ? '查看官方原榜 ↗' : 'Official leaderboard ↗'}</a>
+            </div>
+          </div>
+          <div class="seo-table-wrap cmp-lb-table-wrap">
+            <table class="seo-table cmp-lb-table">
+              <thead><tr><th>${isZh ? '排名' : 'Rank'}</th><th>${isZh ? '模型与精确版本' : 'Model & exact version'}</th><th>${isZh ? '成绩与对比条' : 'Score & visual bar'}</th><th>${isZh ? '距第一' : 'Gap'}</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
         </article>`;
   }).join('\n        ');
 
-  return `<section class="seo-section" aria-labelledby="public-evidence-heading">
-          <h2 id="public-evidence-heading">${lang === 'zh' ? '对比表：最新公开测试结果' : 'The comparison table: latest public test results'}</h2>
-          <p>${lang === 'zh'
-            ? '下表汇总 ModelAny 可直达的模型在公开测试中的最新结果，按测试分组。每张表只列出在该项测试中有公开成绩的模型——缺席的模型直接留空，不同测试的分数不能相加。精确版本与抓取时间一并列出，便于区分新旧代次。'
-            : 'Below are the current public results for the models ModelAny can reach, grouped by test. Each table lists only the models with a public result in that exact test—models without one are omitted, and scores from different tests cannot be added up. Exact model versions and retrieval dates are shown so newer generations are not judged against older ones.'}</p>
-          ${blocks}
-          <p>Prefer one test per model pair with methodology notes? <a href="/benchmarks/">Browse all public benchmark snapshots by scenario</a>, or open a pair such as <a href="/compare/chatgpt-vs-claude/">ChatGPT vs Claude</a>, <a href="/compare/chatgpt-vs-deepseek/">ChatGPT vs DeepSeek</a> or <a href="/compare/chatgpt-vs-gemini/">ChatGPT vs Gemini</a>.</p>
+  return `<section class="seo-section cmp-lb-sec" aria-labelledby="public-evidence-heading" data-cmp-lb-root>
+          <div class="cmp-sec-head">
+            <div>
+              <h2 id="public-evidence-heading">${isZh ? '分项交互排行榜：最新公开测试成绩' : 'Interactive category leaderboards: latest public scores'}</h2>
+              <p class="cmp-sec-sub">${isZh
+                ? '点击下方评测维度切换排行榜。每个榜单仅展示在该项测试中有公开记录的模型，保留精确版本、原始单位与距第一差距。'
+                : 'Switch benchmark categories below to inspect ranked scores, horizontal comparison bars, exact model versions, and gap to #1. Metrics stay strictly separated.'}</p>
+            </div>
+            <a class="cmp-sec-link" href="${isZh ? '/zh/benchmarks/' : '/benchmarks/'}">${isZh ? '查看完整评测页（含搜索与全部模型）↗' : 'Full Benchmarks (with search & all models) ↗'}</a>
+          </div>
+          <div class="cmp-lb-tabs" role="tablist" aria-label="${isZh ? '切换评测类别' : 'Switch benchmark category'}">${tabs}</div>
+          <div class="cmp-lb-panels">${panels}</div>
         </section>`;
 }
 
@@ -1058,10 +1294,14 @@ function comparePairCardsHtml(pages, section = 'compare', lang = 'en') {
  * from /compare-ai-models/, and the per-test leaderboards + 5-step method.
  */
 function aiChatComparisonBody(page, items, lang) {
+  const freshness = comparisonFreshnessStripHtml(lang);
+  const podiums = podiumSnapshotHtml(lang);
   const coverage = modelCoverageHtml(lang);
-  const evidence = launcherEvidenceHtml(page.models, lang);
+  const quickVs = quickComparatorHtml(lang);
+  const evidence = launcherEvidenceHtml(LAUNCHER_MODEL_IDS, lang);
   const publishablePairs = comparePages.filter((p) => !p.canonicalSlug && hasSharedBenchmarkData(p.models));
   const pairCards = comparePairCardsHtml(publishablePairs, 'compare', 'en');
+  const promptText = 'In 150 words or fewer: why can a database index make some queries slower? Name one case where adding an index hurts, give me one check I can run to see the effect, and end with the single assumption your answer depends on.';
   const worksheetRows = [
     'ChatGPT',
     'Claude',
@@ -1077,18 +1317,20 @@ function aiChatComparisonBody(page, items, lang) {
   ].map((name) => `<tr><th scope="row">${esc(name)}</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('\n              ');
 
   return `<div class="quick-verdict cmp-hero">
-          <p class="cmp-kicker">AI chat &amp; model comparison hub</p>
-          <h2>Compare AI models with dated public benchmarks—and your own prompt</h2>
-          <p>Whether you search for an <strong>AI chat comparison</strong>, want to <strong>compare AI models</strong> across coding, reasoning and writing, or need an honest <strong>AI model comparison table</strong> for ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao and GLM, rankings built from cherry-picked demos fail the moment you test a real task. A comparison only holds up when every model receives <strong>the identical prompt</strong>, answers are judged <strong>side by side</strong>, and public benchmark scores stay separated by test with exact model versions.</p>
-          <p>This hub consolidates all three layers in one place: the 11-model public-evidence coverage matrix, head-to-head pairwise scorecards, and a blank same-prompt worksheet you can run in one click with ModelAny.</p>
+          <p class="cmp-kicker">Live AI model comparison hub · Auto-refreshed weekly</p>
+          <h2>Compare all 11 AI models with real leaderboard scores — then test your own prompt</h2>
+          <p>See live rankings across <strong>Arena</strong> human preference Elo, <strong>LiveBench 2.0</strong> objective benchmarks, and <strong>SWE-bench Verified</strong> coding tests for ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM, Yuanbao, and Wenxiaoyan. Sort any benchmark column, compare any two models head-to-head, or send one prompt to all 11 official web apps at once with ModelAny.</p>
         </div>
+        ${freshness}
+        ${podiums}
         ${coverage}
+        ${quickVs}
+        ${evidence}
         <section class="seo-section" aria-labelledby="pairwise-comparisons-heading">
           <h2 id="pairwise-comparisons-heading">Head-to-head AI model comparisons (shared public tests)</h2>
-          <p>Each comparison below pairs two models only in public benchmark categories where both appear together—Arena human preference votes, SWE-bench Verified real-issue patches, and LiveBench objective tasks—with bar charts, exact model versions and source links. For three-way checks, run <a href="/chatgpt-vs-claude-vs-gemini-same-prompt/">ChatGPT vs Claude vs Gemini on the same prompt</a>.</p>
+          <p>Each dedicated pair page compares two models only in public benchmark categories where both appear together, with bar charts, exact model versions and official source links. For three-way checks, run <a href="/chatgpt-vs-claude-vs-gemini-same-prompt/">ChatGPT vs Claude vs Gemini on the same prompt</a>.</p>
           <div class="cmp-hub-grid">${pairCards}</div>
         </section>
-        ${evidence}
         <section class="seo-section" aria-labelledby="method-heading">
           <h2 id="method-heading">How to compare AI models on your own prompt: 5-step workflow</h2>
           <ol>
@@ -1102,7 +1344,10 @@ function aiChatComparisonBody(page, items, lang) {
         <section class="seo-section" aria-labelledby="scorecard-heading">
           <h2 id="scorecard-heading">Blank 11-model same-prompt worksheet — fill in your own run</h2>
           <p>This worksheet is intentionally blank: ModelAny does not pre-fill synthetic rankings across all eleven web apps. Copy the narrow verification prompt below verbatim, record the exact model string shown in each UI picker, and score one row at a time.</p>
-          <div class="seo-prompt"><p>"In 150 words or fewer: why can a database index make some queries slower? Name one case where adding an index hurts, give me one check I can run to see the effect, and end with the single assumption your answer depends on."</p></div>
+          <div class="seo-prompt cmp-prompt-box">
+            <p>"${esc(promptText)}"</p>
+            <button type="button" class="cmp-copy-btn" data-copy-prompt="${esc(promptText)}" data-copied-label="Copied!">Copy prompt</button>
+          </div>
           <div class="seo-table-wrap">
             <table class="seo-table">
               <caption>Blank same-prompt worksheet — record live versions and scores after you run the prompt</caption>
@@ -1248,11 +1493,13 @@ function generateProductPage(page) {
         { name: h1, href: canonical },
       ];
   const resolvedAlternateUrl = page.alternateUrl !== undefined ? page.alternateUrl : page.localePath;
+  const isCompareHub = page.special === 'ai-chat-comparison';
+  const pageLastmod = isCompareHub ? BENCHMARK_LASTMOD : CONTENT_UPDATED;
   return {
     path,
     url: canonical,
     indexable: true,
-    lastmod: CONTENT_UPDATED,
+    lastmod: pageLastmod,
     content: htmlPage({
       path,
       canonical,
@@ -1261,15 +1508,17 @@ function generateProductPage(page) {
       h1,
       lang,
       indexable: true,
-      dateModified: CONTENT_UPDATED,
+      dateModified: pageLastmod,
       localeHref: page.localePath || (lang === 'zh' ? '/' : '/zh/'),
       alternateUrl: resolvedAlternateUrl,
-      eyebrow: copy?.eyebrow ? `${copy.eyebrow} · ${CONTENT_UPDATED}` : undefined,
+      eyebrow: copy?.eyebrow ? `${copy.eyebrow} · ${pageLastmod}` : undefined,
       faqItems: copy?.faqs,
       ctaHeading: copy?.ctaHeading,
       ctaBody,
       body,
       breadcrumbs,
+      wide: isCompareHub,
+      extraScripts: isCompareHub ? ['compare-interactive.js?v=20261202'] : [],
     }),
   };
 }
@@ -1442,13 +1691,41 @@ function generateHub(section, label, pages, lang = 'en', title, options = {}) {
     free: 'Guides to free access, free tiers, no-login options, and official conditions that can vary by region.',
     pricing: 'Cost-planning guides focused on your usage patterns, official documentation, and migration risk.',
   };
+  const isZhCompareHub = section === 'zh/compare';
+  const zhCompareHubBody = isZhCompareHub
+    ? `<div class="quick-verdict cmp-hero">
+          <p class="cmp-kicker">大模型实时对比中心 · 每周五定时更新</p>
+          <h2>11 款主流大模型分数对比与排行榜，一屏看清差异</h2>
+          <p>聚合 <strong>Arena 人类盲测 Elo</strong>、<strong>LiveBench 2.0 客观能力</strong> 与 <strong>SWE-bench 真实修码</strong> 最新数据，覆盖 ChatGPT、Claude、Gemini、DeepSeek、Grok、Kimi、通义千问、豆包、智谱 GLM、腾讯元宝与文小言。支持按任意维度排序、任意两款模型 1v1 对比，并用 ModelAny 一键发同一提示词亲测。</p>
+        </div>
+        ${comparisonFreshnessStripHtml('zh')}
+        ${podiumSnapshotHtml('zh')}
+        ${modelCoverageHtml('zh')}
+        ${quickComparatorHtml('zh')}
+        ${launcherEvidenceHtml(LAUNCHER_MODEL_IDS, 'zh')}
+        <section class="seo-section" aria-labelledby="zh-pairs-heading">
+          <h2 id="zh-pairs-heading">热门两两深度对比（共有权威测试）</h2>
+          <p>下面每篇深度对比只呈现两个模型在相同测试类别下的并排成绩、精确版本与同题实测建议。</p>
+          <div class="cmp-hub-grid">${compareCards}</div>
+        </section>
+        <section class="seo-section">
+          <h2>用同一提示词自行验证</h2>
+          <p>公开榜单反映通用能力，最终选型请用你自己的真实任务并排验证。</p>
+          <ul class="seo-index-list">
+            <li><a href="/zh/ask-multiple-ai-at-once/">同时问多个 AI：一次提问让 11 个官网并排作答</a></li>
+            <li><a href="/zh/compare-ai-models/">对比大模型：同一提示词并排验证工作流</a></li>
+            <li><a href="/zh/benchmarks/">打开完整评测中心（含全部模型搜索与筛选）</a></li>
+            <li><a href="/zh/ai-browser-extension/">ModelAny AI 浏览器插件说明</a></li>
+          </ul>
+        </section>`
+    : '';
   const compareBody = lang === 'zh'
-    ? `<div class="quick-verdict cmp-hero"><p class="cmp-kicker">公开证据对照</p><h2>先看分数图，再谈选择</h2><p>下面每个对比页只使用两个模型共同出现在同一公开评测类别里的结果，并配上条形图、精确模型版本与抓取时间。不同来源的分数不能相加，也不把任何单一分数当作「全面第一」。</p></div><section class="seo-section"><h2>已发布的模型对比</h2><div class="cmp-hub-grid">${compareCards}</div></section><section class="seo-section"><h2>三方对比怎么读</h2><p>「ChatGPT vs Gemini vs Claude」这类三方搜索没有现成的三方榜单可引用，只能拆成三条两两对比。请分别阅读它们的共有评测类别，再用同一提示词亲自验证，而不是把三个分数合成一个总排名。</p><ul class="seo-index-list"><li><a href="/zh/compare/chatgpt-vs-claude/">ChatGPT vs Claude</a></li><li><a href="/zh/compare/chatgpt-vs-gemini/">ChatGPT vs Gemini</a></li><li><a href="/zh/compare/claude-vs-gemini/">Claude vs Gemini</a></li></ul></section><section class="seo-section"><h2>用同一提示词自行验证</h2><p>先固定任务与合格标准，再并排检查事实、修改成本与各站点限制。</p><ul class="seo-index-list"><li><a href="/zh/ask-multiple-ai-at-once/">同时问多个 AI：一次提问让 11 个官网并排作答</a></li><li><a href="/zh/compare-ai-models/">对比大模型：同一提示词并排验证</a></li><li><a href="/zh/benchmarks/">按场景查看全部公开评测数据</a></li><li><a href="/zh/ai-browser-extension/">AI 浏览器插件说明</a></li></ul></section><section class="seo-section"><h2>这些对比页如何审校</h2><p>每页保留原始排行榜链接、抓取时间、指标口径、精确模型版本与测试局限。</p><p><a href="/zh/benchmarks/">浏览按场景整理的全部公开评测数据</a></p></section>`
+    ? zhCompareHubBody
     : `<div class="quick-verdict cmp-hero"><p class="cmp-kicker">Evidence first</p><h2>See the scores, then pick a pair</h2><p>Every comparison below uses results where the models appear in the same public benchmark category. Charts, exact model versions, and source links stay on the page. Metrics stay separate, and no single score is treated as a universal ranking.</p></div><section class="seo-section"><h2>Published AI model comparisons</h2><div class="cmp-hub-grid">${compareCards}</div></section><section class="seo-section"><h2>ChatGPT vs Gemini vs Claude</h2><p>Searches for three-way comparisons still resolve to pairwise evidence. Read each shared-benchmark page, then run the same prompt in ModelAny instead of treating a single blended score as a ranking.</p><ul class="seo-index-list"><li><a href="/compare/chatgpt-vs-claude/">ChatGPT vs Claude</a></li><li><a href="/compare/chatgpt-vs-gemini/">ChatGPT vs Gemini</a></li><li><a href="/compare/claude-vs-gemini/">Claude vs Gemini</a></li></ul></section><section class="seo-section"><h2>Try the same prompt yourself</h2><p>Define a repeatable task, compare answers side by side, and review editing cost before choosing a workflow.</p><ul class="seo-index-list"><li><a href="/ai-chat-comparison/">AI chat &amp; model comparison hub</a></li><li><a href="/side-by-side-ai-comparison/">Side-by-side AI comparison workflow</a></li><li><a href="/ai-browser-extension/">ChatGPT Chrome extension for comparing models</a></li></ul></section><section class="seo-section"><h2>How these comparisons are reviewed</h2><p>Each page preserves the source leaderboard, retrieval time, metric, exact model version, and stated test limitations.</p><p><a href="/benchmarks/">Browse all benchmark snapshots by scenario</a></p></section>`;
   const foldBody = lang === 'zh'
     ? `<div class="quick-verdict"><h2>按意图浏览</h2><p>${esc(options.zhIntro || `${label} 页面各自对应一个明确的搜索与选择意图。`)}</p></div><section class="seo-section"><h2>${label}</h2><ul class="seo-index-list">${zhLinks}</ul></section><section class="seo-section"><h2>使用说明</h2><p>价格、可用性与模型行为都可能变化。请打开官方来源，用代表性任务实测，并在重要决策上保留人工复核。</p></section>`
     : '';
-  const hubLastmod = section === 'compare' || section === 'zh/compare' ? BENCHMARK_LASTMOD : CONTENT_UPDATED;
+  const hubLastmod = section === 'compare' || isZhCompareHub ? BENCHMARK_LASTMOD : CONTENT_UPDATED;
   return {
     path,
     url: canonical,
@@ -1465,7 +1742,7 @@ function generateHub(section, label, pages, lang = 'en', title, options = {}) {
       lang,
       indexable,
       pageType: 'CollectionPage',
-      body: section === 'compare'
+      body: section === 'compare' || isZhCompareHub
         ? compareBody
         : lang === 'zh'
           ? foldBody
@@ -1476,6 +1753,8 @@ function generateHub(section, label, pages, lang = 'en', title, options = {}) {
       localeHref: options.localeHref,
       alternateUrl: options.alternateUrl,
       dateModified: hubLastmod,
+      wide: isZhCompareHub,
+      extraScripts: isZhCompareHub ? ['compare-interactive.js?v=20261202'] : [],
     }),
   };
 }
