@@ -48,10 +48,14 @@ test('scheduled refresh preserves source provenance and runs every Friday 08:00 
   ]);
 
   assert.match(workflow, /cron:\s*'0 0 \* \* 5'/);
+  assert.match(workflow, /actions\/checkout@v7/);
+  assert.match(workflow, /actions\/setup-node@v7/);
   assert.match(workflow, /node benchmarks\/refresh\.mjs/);
   assert.match(workflow, /node seo\/generate\.mjs/);
   assert.match(workflow, /npm test/);
   assert.match(workflow, /ai-chat-comparison/);
+  assert.match(workflow, /Skipping missing path/);
+  assert.doesNotMatch(workflow, /^\s+free\s*$/m);
   assert.match(refresh, /Keeping \$\{LATEST_PATH\}/);
   assert.match(refresh, /sourceUrl/);
   assert.match(refresh, /isValidSnapshot/);
