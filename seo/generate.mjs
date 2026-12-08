@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hasSharedBenchmarkData, launcherBenchmarkGroups, loadBenchmarkSnapshot, modelCoverageMatrix, PRODUCT_BY_MODEL_ID, sharedBenchmarkGroups } from './data/benchmarks.mjs';
+import { allModelsBenchmarkGroups, allModelsCoverageMatrix, hasSharedBenchmarkData, launcherBenchmarkGroups, loadBenchmarkSnapshot, modelCoverageMatrix, PRODUCT_BY_MODEL_ID, sharedBenchmarkGroups } from './data/benchmarks.mjs';
 import { DATE, DOWNLOAD, EDGE_STORE_URL, models, SITE } from './data/models.mjs';
 import {
   alternativePages,
@@ -434,9 +434,12 @@ function comparisonFreshnessStripHtml(lang) {
       : (isZh ? '已连接' : 'live');
     return `<a class="cmp-src-pill${src.stale ? ' is-stale' : ''}" href="${esc(src.url)}" target="_blank" rel="noopener noreferrer"><i class="cmp-src-dot" aria-hidden="true"></i><strong>${esc(src.name)}</strong><span>${esc(label)}</span></a>`;
   }).join('');
+  const recordCount = Array.isArray(snapshot.records) ? snapshot.records.length : 0;
   return `<div class="cmp-fresh-bar" role="status">
           <div class="cmp-fresh-top">
-            <span class="cmp-fresh-date">${isZh ? `最新数据快照：${esc(updatedDate)} · 覆盖全部 11/11 主流 AI` : `Snapshot updated: ${esc(updatedDate)} · Covering all 11/11 launcher AIs`}</span>
+            <span class="cmp-fresh-date">${isZh
+              ? `最新数据快照：${esc(updatedDate)} · 官方全榜 ${recordCount.toLocaleString('en-US')} 条记录`
+              : `Snapshot updated: ${esc(updatedDate)} · ${recordCount.toLocaleString('en-US')} official leaderboard records`}</span>
             <span class="cmp-schedule-pill">${isZh ? '每周五 08:00 (UTC+8) 自动定时刷新' : 'Auto-refreshes every Friday 08:00 (UTC+8)'}</span>
           </div>
           <div class="cmp-src-pills">${pills}</div>
@@ -445,7 +448,7 @@ function comparisonFreshnessStripHtml(lang) {
 
 function podiumSnapshotHtml(lang) {
   const isZh = lang === 'zh';
-  const groups = launcherBenchmarkGroups(LAUNCHER_MODEL_IDS, 4);
+  const groups = allModelsBenchmarkGroups(25);
   const featuredKeys = ['arena::text', 'arena::code', 'livebench::Coding', 'swebench::Verified'];
   const featured = featuredKeys
     .map((key) => groups.find((g) => `${g.source}::${g.category}` === key))
@@ -457,11 +460,12 @@ function podiumSnapshotHtml(lang) {
     const key = `${group.source}::${group.category}`;
     const srcName = sourceDisplayName(group.source);
     const items = top3.map((row, idx) => {
+      const label = row.product || row.family || row.modelExactName;
       const dot = BRAND_DOT_COLORS[row.product] || '#64748B';
       return `<li class="cmp-podium-row is-r${idx + 1}">
                 <span class="cmp-podium-medal is-${idx + 1}">${idx + 1}</span>
                 <span class="cmp-podium-who">
-                  <strong><i class="cmp-dot" style="background:${dot}" aria-hidden="true"></i>${esc(productDisplayName(row.product, lang))}</strong>
+                  <strong><i class="cmp-dot" style="background:${dot}" aria-hidden="true"></i>${esc(productDisplayName(label, lang))}</strong>
                   <em>${esc(row.modelExactName)}</em>
                 </span>
                 <span class="cmp-podium-score">${esc(formatScore(row.score, row.unit))}</span>
@@ -493,26 +497,31 @@ function podiumSnapshotHtml(lang) {
 
 function quickComparatorHtml(lang) {
   const isZh = lang === 'zh';
-  const products = ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', 'Kimi', 'Qwen', 'Doubao', 'GLM', 'Yuanbao', 'Wenxin'];
-  const optionsHtml = (selected) => products
+  const matrix = allModelsCoverageMatrix(40, 4);
+  const products = matrix.rows.map((row) => row.product || row.family || row.id);
+  const fallback = ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'Grok', 'Kimi', 'Qwen', 'Doubao', 'GLM', 'Yuanbao', 'Wenxin'];
+  const choices = products.length >= 2 ? products : fallback;
+  const defaultA = choices.find((name) => /gemini/i.test(name)) || choices[0];
+  const defaultB = choices.find((name) => name !== defaultA && /claude/i.test(name)) || choices.find((name) => name !== defaultA) || choices[1] || choices[0];
+  const optionsHtml = (selected) => choices
     .map((p) => `<option value="${esc(p)}"${p === selected ? ' selected' : ''}>${esc(productDisplayName(p, lang))}</option>`)
     .join('');
   return `<section class="seo-section cmp-vs-sec" aria-labelledby="quick-vs-heading" data-cmp-vs-root data-benchmark-url="/benchmarks/data/latest.json">
           <div class="cmp-sec-head">
             <div>
               <h2 id="quick-vs-heading">${isZh ? '任意两款模型即时 1v1 对比' : 'Instant 2-model head-to-head comparison'}</h2>
-              <p class="cmp-sec-sub">${isZh ? '任选 11 款模型中的两款，立刻在所有共有权威测试中并排比较分数、差距与精确版本。' : 'Pick any two of the 11 models to compare every shared public benchmark side by side with score deltas and exact versions.'}</p>
+              <p class="cmp-sec-sub">${isZh ? '任选官方榜单中的两款模型，立刻在所有共有权威测试中并排比较分数、差距与精确版本。' : 'Pick any two models from the official leaderboards to compare every shared public benchmark side by side with score deltas and exact versions.'}</p>
             </div>
           </div>
           <div class="cmp-vs-controls">
             <label class="cmp-vs-field">
               <span>${isZh ? '模型 A' : 'Model A'}</span>
-              <select class="cmp-vs-select" data-vs-a aria-label="${isZh ? '选择模型 A' : 'Select Model A'}">${optionsHtml('ChatGPT')}</select>
+              <select class="cmp-vs-select" data-vs-a aria-label="${isZh ? '选择模型 A' : 'Select Model A'}">${optionsHtml(defaultA)}</select>
             </label>
             <span class="cmp-vs-badge" aria-hidden="true">VS</span>
             <label class="cmp-vs-field">
               <span>${isZh ? '模型 B' : 'Model B'}</span>
-              <select class="cmp-vs-select" data-vs-b aria-label="${isZh ? '选择模型 B' : 'Select Model B'}">${optionsHtml('Claude')}</select>
+              <select class="cmp-vs-select" data-vs-b aria-label="${isZh ? '选择模型 B' : 'Select Model B'}">${optionsHtml(defaultB)}</select>
             </label>
           </div>
           <div class="cmp-vs-output" data-vs-output aria-live="polite">
@@ -522,15 +531,14 @@ function quickComparatorHtml(lang) {
 }
 
 /**
- * The full 11-model coverage matrix for the comparison hub.
- * Displays all 11 launcher models across core official tests with Top-3
- * highlights, exact model tooltips, and clickable sortable columns.
+ * Public-evidence coverage matrix for the comparison hub.
+ * Displays top official model families across core tests with Top-3 highlights.
  */
 function modelCoverageHtml(lang) {
-  const matrix = modelCoverageMatrix(LAUNCHER_MODEL_IDS, 4);
+  const matrix = allModelsCoverageMatrix(25, 4);
   if (!matrix.tests.length) return '';
   const isZh = lang === 'zh';
-  const nameFor = (row) => (isZh ? (ZH_PRODUCT_NAMES[row.id] || row.product) : row.product);
+  const nameFor = (row) => (isZh ? (ZH_PRODUCT_NAMES[row.id] || ZH_PRODUCT_NAMES[row.product] || row.product) : row.product);
 
   // Focus on the 8 most informative columns so the matrix stays clean & scannable
   const preferredCols = [
@@ -627,15 +635,15 @@ function modelCoverageHtml(lang) {
   return `<section class="seo-section" aria-labelledby="coverage-heading">
           <div class="cmp-sec-head">
             <div>
-              <h2 id="coverage-heading">${isZh ? '11 个模型的公开证据覆盖表' : 'Public-evidence coverage for all 11 launcher models'}</h2>
+              <h2 id="coverage-heading">${isZh ? '全部模型公开证据覆盖表' : 'Public-evidence coverage for all models'}</h2>
               <p class="cmp-sec-sub">${isZh
-                ? `已覆盖 ${matrix.covered}/${matrix.total} 个主流模型。点击任意列标题可按该项分数即时排序，金/银/铜底色标记各列前三，悬停分数可查看精确模型版本。快照更新于 ${esc(String(matrix.retrievedAt).slice(0, 10))}。`
-                : `Covering ${matrix.covered}/${matrix.total} launcher models. Click any column header to sort by that benchmark; gold/silver/bronze highlight the top 3 in each column; hover any score for the exact model version. Snapshot ${esc(String(matrix.retrievedAt).slice(0, 10))}.`}</p>
+                ? `展示官方榜单前 ${matrix.total} 个模型家族（已覆盖 ${matrix.covered} 个）。点击任意列标题可按该项分数即时排序，金/银/铜底色标记各列前三，悬停分数可查看精确模型版本。快照更新于 ${esc(String(matrix.retrievedAt).slice(0, 10))}。`
+                : `Showing the top ${matrix.total} official model families (${matrix.covered} with scores). Click any column header to sort by that benchmark; gold/silver/bronze highlight the top 3 in each column; hover any score for the exact model version. Snapshot ${esc(String(matrix.retrievedAt).slice(0, 10))}.`}</p>
             </div>
           </div>
           <div class="seo-table-wrap cmp-cov-wrap">
             <table class="seo-table cmp-cov-table" data-cmp-sort-table>
-              <caption>${isZh ? '11 款主流大模型分项公开成绩与名次总览（支持点击列头排序）' : 'Sortable public benchmark scorecard across all 11 launcher models'}</caption>
+              <caption>${isZh ? '官方全榜模型家族分项公开成绩与名次总览（支持点击列头排序）' : 'Sortable public benchmark scorecard across all official model families'}</caption>
               <thead><tr><th scope="col" class="cmp-cov-model-th">${isZh ? '模型' : 'Model'}</th>${head}</tr></thead>
               <tbody>${rows}</tbody>
             </table>
@@ -944,8 +952,8 @@ function htmlPage({
       }
     })();
   </script>
-  <link rel="stylesheet" href="${base}styles.css?v=20261202">
-  <link rel="stylesheet" href="${base}seo-pages.css?v=20261202">
+  <link rel="stylesheet" href="${base}styles.css?v=20261208">
+  <link rel="stylesheet" href="${base}seo-pages.css?v=20261208">
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
   ${ahrefsAnalytics()}
   ${adsenseCode()}
@@ -1178,8 +1186,8 @@ function renderCopySections(sections) {
   }).join('\n        ');
 }
 
-function launcherEvidenceHtml(modelIds, lang) {
-  const groups = launcherBenchmarkGroups(modelIds, 4);
+function launcherEvidenceHtml(_modelIds, lang) {
+  const groups = allModelsBenchmarkGroups(25);
   if (!groups.length) return '';
   const isZh = lang === 'zh';
 
@@ -1202,6 +1210,7 @@ function launcherEvidenceHtml(modelIds, lang) {
 
     const rows = sorted.map((row, rowIdx) => {
       const rank = rowIdx + 1;
+      const label = row.product || row.family || row.modelExactName;
       const dot = BRAND_DOT_COLORS[row.product] || '#64748B';
       const pct = spread > 0 ? (26 + ((row.score - min) / spread) * 74) : 100;
       const diff = best - row.score;
@@ -1212,7 +1221,7 @@ function launcherEvidenceHtml(modelIds, lang) {
       return `<tr class="cmp-lb-row${rank === 1 ? ' is-top-1' : ''}">
                 <td class="cmp-lb-rank"><span class="cmp-podium-medal ${medalCls}">${rank}</span></td>
                 <th scope="row" class="cmp-lb-model">
-                  <div class="cmp-lb-name"><i class="cmp-dot" style="background:${dot}" aria-hidden="true"></i><strong>${esc(productDisplayName(row.product, lang))}</strong><span class="cmp-lb-grank">#${esc(String(row.rank))}</span></div>
+                  <div class="cmp-lb-name"><i class="cmp-dot" style="background:${dot}" aria-hidden="true"></i><strong>${esc(productDisplayName(label, lang))}</strong><span class="cmp-lb-grank">#${esc(String(row.rank))}</span></div>
                   <div class="cmp-lb-exact">${esc(row.modelExactName)}</div>
                 </th>
                 <td class="cmp-lb-bar-cell">
@@ -1318,8 +1327,8 @@ function aiChatComparisonBody(page, items, lang) {
 
   return `<div class="quick-verdict cmp-hero">
           <p class="cmp-kicker">Live AI model comparison hub · Auto-refreshed weekly</p>
-          <h2>Compare all 11 AI models with real leaderboard scores — then test your own prompt</h2>
-          <p>See live rankings across <strong>Arena</strong> human preference Elo, <strong>LiveBench 2.0</strong> objective benchmarks, and <strong>SWE-bench Verified</strong> coding tests for ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM, Yuanbao, and Wenxiaoyan. Sort any benchmark column, compare any two models head-to-head, or send one prompt to all 11 official web apps at once with ModelAny.</p>
+          <h2>Compare all official AI models with real leaderboard scores — then test your own prompt</h2>
+          <p>See live rankings across <strong>Arena</strong> human preference Elo, <strong>LiveBench 2.0</strong> objective benchmarks, and <strong>SWE-bench Verified</strong> coding tests for every public model family—not just ChatGPT, Claude, Gemini, DeepSeek, Grok, Kimi, Qwen, Doubao, GLM, Yuanbao, and Wenxiaoyan. Sort any benchmark column, compare any two models head-to-head, or send one prompt to 11 official web apps at once with ModelAny.</p>
         </div>
         ${freshness}
         ${podiums}
@@ -1518,7 +1527,7 @@ function generateProductPage(page) {
       body,
       breadcrumbs,
       wide: isCompareHub,
-      extraScripts: isCompareHub ? ['compare-interactive.js?v=20261202'] : [],
+      extraScripts: isCompareHub ? ['compare-interactive.js?v=20261208'] : [],
     }),
   };
 }
@@ -1695,8 +1704,8 @@ function generateHub(section, label, pages, lang = 'en', title, options = {}) {
   const zhCompareHubBody = isZhCompareHub
     ? `<div class="quick-verdict cmp-hero">
           <p class="cmp-kicker">大模型实时对比中心 · 每周五定时更新</p>
-          <h2>11 款主流大模型分数对比与排行榜，一屏看清差异</h2>
-          <p>聚合 <strong>Arena 人类盲测 Elo</strong>、<strong>LiveBench 2.0 客观能力</strong> 与 <strong>SWE-bench 真实修码</strong> 最新数据，覆盖 ChatGPT、Claude、Gemini、DeepSeek、Grok、Kimi、通义千问、豆包、智谱 GLM、腾讯元宝与文小言。支持按任意维度排序、任意两款模型 1v1 对比，并用 ModelAny 一键发同一提示词亲测。</p>
+          <h2>官方全榜大模型分数对比与排行榜，一屏看清差异</h2>
+          <p>聚合 <strong>Arena 人类盲测 Elo</strong>、<strong>LiveBench 2.0 客观能力</strong> 与 <strong>SWE-bench 真实修码</strong> 最新官方全量数据，覆盖全部上榜模型家族（含 ChatGPT、Claude、Gemini、DeepSeek、Grok、Kimi、通义千问、豆包、智谱 GLM、腾讯元宝、文小言等）。支持按任意维度排序、任意两款模型 1v1 对比，并用 ModelAny 一键发同一提示词亲测。</p>
         </div>
         ${comparisonFreshnessStripHtml('zh')}
         ${podiumSnapshotHtml('zh')}
@@ -1754,7 +1763,7 @@ function generateHub(section, label, pages, lang = 'en', title, options = {}) {
       alternateUrl: options.alternateUrl,
       dateModified: hubLastmod,
       wide: isZhCompareHub,
-      extraScripts: isZhCompareHub ? ['compare-interactive.js?v=20261202'] : [],
+      extraScripts: isZhCompareHub ? ['compare-interactive.js?v=20261208'] : [],
     }),
   };
 }

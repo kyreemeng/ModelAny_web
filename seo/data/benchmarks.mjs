@@ -271,3 +271,144 @@ export function launcherBenchmarkGroups(modelIds, minModels = 4) {
   }
   return sortGroups(groups);
 }
+
+function familyKey(record) {
+  return record.product
+    || resolveProduct(record.modelExactName, record.organization)
+    || record.modelExactName;
+}
+
+/**
+ * Full public leaderboard groups (not limited to ModelAny launcher AIs).
+ * Each category keeps the top `limit` official rows by score/rank.
+ */
+export function allModelsBenchmarkGroups(limit = 25) {
+  const snapshot = loadBenchmarkSnapshot();
+  if (!snapshot?.records?.length) return [];
+
+  const buckets = new Map();
+  for (const record of snapshot.records) {
+    const key = `${record.source}::${record.category}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push({
+      ...record,
+      product: record.product || resolveProduct(record.modelExactName, record.organization) || null,
+      family: familyKey(record),
+    });
+  }
+
+  const groups = [];
+  for (const [key, list] of buckets) {
+    if (!list.length) continue;
+    const [source, category] = key.split('::');
+    const rows = [...list]
+      .sort((a, b) => b.score - a.score || a.rank - b.rank)
+      .slice(0, limit);
+    groups.push({
+      source,
+      category,
+      label: CATEGORY_LABEL[category] || { en: category, zh: category },
+      plain: SOURCE_PLAIN[source] || { en: '', zh: '' },
+      retrievedAt: snapshot.retrievedAt,
+      publishedAt: rows.map((r) => r.publishedAt).filter(Boolean).sort().at(-1) || null,
+      sourceUrl: rows[0].sourceUrl,
+      rows,
+    });
+  }
+  return sortGroups(groups);
+}
+
+/**
+ * Coverage matrix across top public model families (product brand when known,
+ * otherwise organization / exact model name). Sorted by Arena General Chat Elo.
+ */
+export function allModelsCoverageMatrix(limit = 25, minModels = 4) {
+  const snapshot = loadBenchmarkSnapshot();
+  if (!snapshot?.records?.length) {
+    return { tests: [], rows: [], covered: 0, total: 0, mapped: 0, retrievedAt: null };
+  }
+
+  const buckets = new Map();
+  for (const record of snapshot.records) {
+    const key = `${record.source}::${record.category}`;
+    if (!buckets.has(key)) buckets.set(key, new Map());
+    const family = familyKey(record);
+    const previous = buckets.get(key).get(family);
+    const next = {
+      ...record,
+      family,
+      product: record.product || resolveProduct(record.modelExactName, record.organization) || family,
+    };
+    if (isBetterRecord(next, previous)) buckets.get(key).set(family, next);
+  }
+
+  const groups = [];
+  for (const key of CATEGORY_ORDER_LIST) {
+    const byFamily = buckets.get(key);
+    if (!byFamily || byFamily.size < minModels) continue;
+    const [source, category] = key.split('::');
+    const rows = [...byFamily.values()].sort((a, b) => b.score - a.score || a.rank - b.rank);
+    groups.push({
+      source,
+      category,
+      label: CATEGORY_LABEL[category] || { en: category, zh: category },
+      rows,
+      retrievedAt: snapshot.retrievedAt,
+      publishedAt: rows.map((r) => r.publishedAt).filter(Boolean).sort().at(-1) || null,
+      sourceUrl: rows[0].sourceUrl,
+    });
+  }
+  if (!groups.length) {
+    return { tests: [], rows: [], covered: 0, total: 0, mapped: 0, retrievedAt: null };
+  }
+
+  const familyRows = new Map();
+  for (const [groupIndex, group] of groups.entries()) {
+    for (const row of group.rows) {
+      if (!familyRows.has(row.family)) {
+        familyRows.set(row.family, {
+          id: row.family,
+          product: row.product || row.family,
+          family: row.family,
+          cells: Array(groups.length).fill(null),
+          arenaScore: -1,
+          coverage: 0,
+          wins: 0,
+        });
+      }
+      const entry = familyRows.get(row.family);
+      entry.cells[groupIndex] = row;
+      entry.coverage += 1;
+      if (group.source === 'arena' && group.category === 'text') entry.arenaScore = row.score;
+    }
+  }
+
+  const bestByColumn = groups.map((_, index) => Math.max(
+    ...[...familyRows.values()].map((row) => (row.cells[index] ? row.cells[index].score : -Infinity)),
+  ));
+  for (const row of familyRows.values()) {
+    row.wins = row.cells.filter((cell, colIndex) => cell && cell.score === bestByColumn[colIndex]).length;
+  }
+
+  const rows = [...familyRows.values()]
+    .filter((row) => row.coverage > 0)
+    .sort((a, b) => b.arenaScore - a.arenaScore || b.wins - a.wins || b.coverage - a.coverage)
+    .slice(0, limit);
+
+  return {
+    tests: groups.map((group) => ({
+      source: group.source,
+      category: group.category,
+      label: group.label,
+      unit: group.rows[0]?.unit || '',
+      retrievedAt: group.retrievedAt,
+      publishedAt: group.publishedAt,
+      sourceUrl: group.sourceUrl,
+    })),
+    rows,
+    covered: rows.filter((row) => row.coverage > 0).length,
+    total: rows.length,
+    mapped: groups.length,
+    retrievedAt: snapshotRetrievedAt(groups),
+  };
+}

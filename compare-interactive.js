@@ -215,6 +215,10 @@
       return lang === 'zh' ? (zhNames[prod] || prod) : prod;
     }
 
+    function familyOf(record) {
+      return record.product || record.modelExactName || record.organization || '';
+    }
+
     function renderComparison(records) {
       var a = selA.value;
       var b = selB.value;
@@ -225,15 +229,17 @@
         return;
       }
 
-      // Group best per product per source::category
+      // Group best per family (product brand, org, or exact model) per source::category
       var map = {};
       records.forEach(function (r) {
-        if (!r.product || r.score == null) return;
+        if (r.score == null) return;
+        var family = familyOf(r);
+        if (!family) return;
         var key = r.source + '::' + r.category;
         if (!map[key]) map[key] = { source: r.source, category: r.category, unit: r.unit, sourceUrl: r.sourceUrl, byProd: {} };
-        var cur = map[key].byProd[r.product];
+        var cur = map[key].byProd[family];
         if (!cur || Number(r.score) > Number(cur.score)) {
-          map[key].byProd[r.product] = r;
+          map[key].byProd[family] = r;
         }
       });
 

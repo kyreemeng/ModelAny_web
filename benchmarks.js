@@ -58,16 +58,15 @@
     votesCol: '置信区间 / 投票数',
     votes: '票',
     openSource: '查看官方原榜',
-    scopeLauncher: '11 款主流对话 AI',
-    scopeAll: '全部模型 (Top 25)',
+    allModelsLabel: '全部模型 (Top 25)',
     searchPlaceholder: '搜索模型或版本（如 Claude、GPT-6、Qwen）…',
     noMatches: '没有匹配该关键词的模型。',
     scoreTitle: '全维度打分对比总表',
-    scoreNote: '一屏横向对比 11 款主流模型在全部权威测试中的得分与名次，点击任意列标题可按该项实时排序。金/银/铜色标出前三名；圆点表示暂无公开成绩。',
+    scoreNote: '一屏横向对比官方榜单前 25 个模型家族在全部权威测试中的得分与名次，点击任意列标题可按该项实时排序。金/银/铜色标出前三名；圆点表示暂无公开成绩。',
     familyCol: '模型家族',
     winsUnit: '项第一',
     vsTitle: '双模型快速单挑对比',
-    vsNote: '任选两个主流模型，立即并排查看它们在所有共有测试中的得分差距与精确版本。',
+    vsNote: '任选官方榜单中的两个模型，立即并排查看它们在所有共有测试中的得分差距与精确版本。',
     vsModelA: '模型 A',
     vsModelB: '模型 B',
     vsShared: '项共有测试',
@@ -96,16 +95,15 @@
     votesCol: 'Confidence / Votes',
     votes: 'votes',
     openSource: 'Original leaderboard',
-    scopeLauncher: '11 ModelAny AIs',
-    scopeAll: 'All Models (Top 25)',
+    allModelsLabel: 'All Models (Top 25)',
     searchPlaceholder: 'Filter by model or version (e.g. Claude, GPT-6, Qwen)…',
     noMatches: 'No models match your filter.',
     scoreTitle: 'All-Model Scorecard Matrix',
-    scoreNote: 'Compare all 11 mainstream AI models side by side across every benchmark. Click any column header to sort instantly. Gold, silver, and bronze highlight top-3 finishes; dots mean no public result.',
+    scoreNote: 'Compare the top 25 official model families side by side across every benchmark. Click any column header to sort instantly. Gold, silver, and bronze highlight top-3 finishes; dots mean no public result.',
     familyCol: 'Model family',
     winsUnit: '#1 finishes',
     vsTitle: 'Quick Head-to-Head Model Compare',
-    vsNote: 'Pick any two models to inspect every shared benchmark side by side with exact versions and gaps.',
+    vsNote: 'Pick any two models from the official leaderboards to inspect every shared benchmark side by side with exact versions and gaps.',
     vsModelA: 'Model A',
     vsModelB: 'Model B',
     vsShared: 'shared tests',
@@ -272,15 +270,26 @@
     return out;
   }
 
+  const LEADERBOARD_LIMIT = 25;
+  const SCORECARD_LIMIT = 25;
+
   const state = {
     scene: 'all',
     activeCat: null,
-    scope: 'launcher', // 'launcher' | 'all'
     query: '',
     sortCol: 'arena:text',
     modelA: 'Gemini',
     modelB: 'Claude',
   };
+
+  function topFamilies(groups, limit = SCORECARD_LIMIT) {
+    const arena = groups.find((group) => group.id === 'arena:text');
+    const ranked = (arena?.products?.length ? arena.products : groups[0]?.products || [])
+      .slice(0, limit)
+      .map(({ family }) => family);
+    if (ranked.length) return ranked;
+    return LAUNCHER_PRODUCTS.slice();
+  }
 
   function buildStatusBar(snapshot) {
     const bar = el('div', 'bm-status-bar');
@@ -374,23 +383,9 @@
     });
     boardSec.append(catBar);
 
-    // Controls bar: Scope toggle + Search
+    // Controls bar: All-models badge + Search
     const controls = el('div', 'bm-controls');
-    const scopeGroup = el('div', 'bm-scope-group');
-    [
-      ['launcher', copy.scopeLauncher],
-      ['all', copy.scopeAll],
-    ].forEach(([mode, label]) => {
-      const btn = el('button', `bm-scope-btn${state.scope === mode ? ' is-active' : ''}`, label);
-      btn.type = 'button';
-      btn.setAttribute('aria-pressed', state.scope === mode ? 'true' : 'false');
-      btn.addEventListener('click', () => {
-        state.scope = mode;
-        renderApp(snapshot);
-      });
-      scopeGroup.append(btn);
-    });
-    controls.append(scopeGroup);
+    controls.append(el('span', 'bm-all-models-badge', copy.allModelsLabel));
 
     const searchWrap = el('div', 'bm-search-wrap');
     const searchInput = document.createElement('input');
@@ -437,12 +432,10 @@
 
     function updateLeaderboardBody() {
       tbody.replaceChildren();
-      const baseRows = state.scope === 'launcher'
-        ? activeGroup.launcherProducts
-        : activeGroup.group.slice(0, 25).map((record) => ({
-            family: record.product || record.organization || record.modelExactName,
-            record,
-          }));
+      const baseRows = activeGroup.group.slice(0, LEADERBOARD_LIMIT).map((record) => ({
+        family: record.product || record.organization || record.modelExactName,
+        record,
+      }));
       const q = state.query.trim().toLowerCase();
       const filtered = q
         ? baseRows.filter(({ family, record }) =>
@@ -465,7 +458,7 @@
       const minScore = Math.min(...baseRows.map((item) => item.record.score));
 
       filtered.forEach(({ family, record }, idx) => {
-        const rank = state.scope === 'all' && !q ? record.rank : idx + 1;
+        const rank = !q ? record.rank : idx + 1;
         const pct = barPercent(record.score, minScore, maxScore, record.unit);
         const delta = fmtDelta(maxScore, record);
         const tr = el('tr', `bm-lb-row${rank <= 3 ? ` is-top-${rank}` : ''}`);
@@ -477,7 +470,7 @@
         const tdModel = el('td', 'bm-lb-model');
         const titleLine = el('div', 'bm-lb-title');
         titleLine.append(brandDot(family));
-        titleLine.append(el('strong', null, state.scope === 'launcher' ? displayProduct(family) : (record.product ? displayProduct(record.product) : family)));
+        titleLine.append(el('strong', null, record.product ? displayProduct(record.product) : family));
         if (record.rank !== rank) {
           const gr = el('span', 'bm-global-rank', `#${record.rank}`);
           gr.title = isZh ? '官方总榜排名' : 'Official global rank';
@@ -524,8 +517,7 @@
 
     const tests = groups.map(({ id, sourceId, category, products }) => {
       const src = sourceById.get(sourceId);
-      const rankedLauncher = products.filter(({ family }) => LAUNCHER_PRODUCTS.includes(family));
-      const top3 = rankedLauncher.slice(0, 3).map(({ record }) => record.score);
+      const top3 = products.slice(0, 3).map(({ record }) => record.score);
       return {
         id,
         sourceId,
@@ -540,8 +532,14 @@
       };
     });
 
+    const families = topFamilies(groups, SCORECARD_LIMIT);
+    if (!families.includes(state.modelA)) state.modelA = families[0] || state.modelA;
+    if (!families.includes(state.modelB) || state.modelB === state.modelA) {
+      state.modelB = families.find((name) => name !== state.modelA) || state.modelB;
+    }
+
     const sortTest = tests.find((t) => t.id === state.sortCol) || tests[0];
-    const matrixRows = LAUNCHER_PRODUCTS.map((family) => {
+    const matrixRows = families.map((family) => {
       const sortScore = sortTest?.scores.get(family)?.score ?? -1;
       const wins = tests.filter((t) => {
         const rec = t.scores.get(family);
@@ -633,7 +631,7 @@
       wrap.append(el('span', null, labelText));
       const sel = document.createElement('select');
       sel.className = 'bm-vs-select';
-      LAUNCHER_PRODUCTS.forEach((prod) => {
+      families.forEach((prod) => {
         const opt = document.createElement('option');
         opt.value = prod;
         opt.textContent = displayProduct(prod);
@@ -718,7 +716,7 @@
     const grid = el('div', 'bm-grid');
     groups.forEach((group) => {
       const src = sourceById.get(group.sourceId);
-      const list = group.launcherProducts.length >= 3 ? group.launcherProducts : group.products;
+      const list = group.products;
       const [first, ...rest] = list;
       const label = CATEGORY_LABEL[group.sourceId]?.[group.category]?.[lang] || group.category;
       const cardEl = el('article', 'bm-card is-clickable');

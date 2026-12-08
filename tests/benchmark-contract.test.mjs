@@ -36,9 +36,14 @@ test('English and Chinese benchmark pages are paired and explain limits', async 
   assert.match(english, /data-benchmark-url="\.\/data\/latest\.json"/);
   assert.match(english, /<!-- benchmark-static:start -->[\s\S]+Exact model[\s\S]+<!-- benchmark-static:end -->/);
   assert.match(chinese, /<!-- benchmark-static:start -->[\s\S]+精确模型版本[\s\S]+<!-- benchmark-static:end -->/);
+  assert.match(english, /All Models \(Top 25\)/);
+  assert.match(chinese, /全部模型 \(Top 25\)/);
+  assert.doesNotMatch(english, /11 ModelAny AIs/);
+  assert.doesNotMatch(chinese, /11 款主流对话 AI/);
   assert.match(script, /snapshot\.refreshWarnings/);
   assert.doesNotMatch(script, /root\.textContent = copy\.loading/);
   assert.doesNotMatch(script, /overallScore|combinedScore|totalScore/);
+  assert.doesNotMatch(script, /scopeLauncher|scope: 'launcher'/);
 });
 
 test('scheduled refresh preserves source provenance and runs every Friday 08:00 UTC+8', async () => {

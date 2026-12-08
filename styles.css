@@ -1459,6 +1459,7 @@ html[data-browser="edge"] .cta-icon .browser-icon-edge { display: block; }
 .bm-scope-group { display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-soft); border: 1px solid var(--border-soft); }
 .bm-scope-btn { appearance: none; border: 0; background: transparent; color: var(--ink-muted); font: inherit; font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: var(--radius-pill); cursor: pointer; transition: all var(--dur-fast) var(--ease); }
 .bm-scope-btn.is-active { background: var(--surface-raised); color: var(--ink); box-shadow: var(--shadow-xs); }
+.bm-all-models-badge { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: var(--radius-pill); background: var(--surface-raised); border: 1px solid var(--border); color: var(--ink); font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow-xs); }
 .bm-search-wrap { flex: 1 1 240px; max-width: 340px; }
 .bm-search-input { width: 100%; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 13px; outline: none; transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
 .bm-search-input:focus { border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-wash); }

@@ -452,7 +452,7 @@ test('compare cluster consolidates into /ai-chat-comparison/ with 301s, merged t
     projectFile('ai-chat-comparison/index.html'),
     projectFile('side-by-side-ai-comparison/index.html'),
   ]);
-  assert.match(hub, /Public-evidence coverage for all 11 launcher models/i, 'merged 11-model coverage matrix');
+  assert.match(hub, /Public-evidence coverage for all models/i, 'merged all-model coverage matrix');
   assert.match(hub, /cmp-hub-grid/, 'merged pairwise comparison cards');
   assert.match(hub, /Blank 11-model same-prompt worksheet/i, 'merged blank same-prompt worksheet');
   assert.match(hub, /intentionally blank/i);

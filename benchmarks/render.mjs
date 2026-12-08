@@ -123,10 +123,9 @@ const LABELS = {
     votesCol: 'Confidence / Votes',
     votes: 'votes',
     openSource: 'Original leaderboard',
-    scopeLauncher: '11 ModelAny AIs',
-    scopeAll: 'All Models (Top 25)',
+    allModelsLabel: 'All Models (Top 25)',
     scoreTitle: 'All-Model Scorecard Matrix',
-    scoreNote: 'Compare every mainstream model family side by side across all benchmarks. Click any column header to sort. Gold, silver, and bronze mark top-3 finishes within each column; dots mean no public result in that test.',
+    scoreNote: 'Compare the top 25 official model families side by side across all benchmarks. Click any column header to sort. Gold, silver, and bronze mark top-3 finishes within each column; dots mean no public result in that test.',
     familyCol: 'Model family',
     leadersTitle: 'Category Leaders at a Glance',
     leadersNote: 'Top 3 model families in each official benchmark. Click any card to inspect its full leaderboard above.',
@@ -151,10 +150,9 @@ const LABELS = {
     votesCol: '置信区间 / 投票数',
     votes: '票',
     openSource: '查看官方原榜',
-    scopeLauncher: '11 款主流对话 AI',
-    scopeAll: '全部模型 (Top 25)',
+    allModelsLabel: '全部模型 (Top 25)',
     scoreTitle: '全维度打分对比总表',
-    scoreNote: '一屏横向对比主流模型家族在全部权威测试中的得分与名次，点击任意表头可即时排序。金/银/铜色标出该项前三名；圆点表示暂无公开成绩。',
+    scoreNote: '一屏横向对比官方榜单前 25 个模型家族在全部权威测试中的得分与名次，点击任意表头可即时排序。金/银/铜色标出该项前三名；圆点表示暂无公开成绩。',
     familyCol: '模型家族',
     leadersTitle: '各细分榜单前三名速览',
     leadersNote: '每张卡片展示该官方测试的冠亚季军与分差，点击卡片可快速切换到上方完整排行榜。',
@@ -267,7 +265,10 @@ function leaderboardHtml(groups, sourceById, lang, labels) {
   const active = groups[0];
   if (!active) return '';
   const source = sourceById.get(active.sourceId);
-  const rows = active.launcherProducts.length >= 4 ? active.launcherProducts : active.products.slice(0, 15);
+  const rows = active.group.slice(0, 25).map((record) => ({
+    family: record.product || record.organization || record.modelExactName,
+    record,
+  }));
   const scores = rows.map((item) => item.record.score);
   const maxScore = Math.max(...scores);
   const minScore = Math.min(...scores);
@@ -282,19 +283,19 @@ function leaderboardHtml(groups, sourceById, lang, labels) {
             </button>`;
   }).join('\n            ');
 
-  const bodyRows = rows.map(({ family, record }, index) => {
-    const rank = index + 1;
+  const bodyRows = rows.map(({ family, record }) => {
+    const rank = record.rank;
     const pct = barPercent(record.score, minScore, maxScore, record.unit);
     const delta = fmtDelta(maxScore, record);
     const metaBits = [];
     if (record.confidenceInterval) metaBits.push(`±${record.confidenceInterval}`);
     if (record.sampleSize) metaBits.push(`${Number(record.sampleSize).toLocaleString('en-US')} ${labels.votes}`);
     if (!metaBits.length && record.publishedAt) metaBits.push(record.publishedAt);
-    const globalRank = record.rank !== rank ? `<span class="bm-global-rank" title="Global rank">#${record.rank}</span>` : '';
+    const label = record.product ? displayProduct(record.product, lang) : family;
     return `<tr class="bm-lb-row${rank <= 3 ? ` is-top-${rank}` : ''}">
               <td class="bm-lb-rank"><span class="bm-medal${rank <= 3 ? ` is-${rank}` : ' is-plain'}">${rank}</span></td>
               <td class="bm-lb-model">
-                <div class="bm-lb-title">${brandDot(family)}<strong>${esc(displayProduct(family, lang))}</strong>${globalRank}</div>
+                <div class="bm-lb-title">${brandDot(family)}<strong>${esc(label)}</strong></div>
                 <div class="bm-lb-exact">${esc(record.modelExactName)}</div>
               </td>
               <td class="bm-lb-bar-cell">
@@ -319,6 +320,9 @@ function leaderboardHtml(groups, sourceById, lang, labels) {
             </div>
             <div class="bm-cat-bar" role="tablist" aria-label="${esc(labels.boardTitle)}">
               ${tabsHtml}
+            </div>
+            <div class="bm-controls">
+              <span class="bm-all-models-badge">${esc(labels.allModelsLabel)}</span>
             </div>
             <div class="bm-board-card">
               <div class="bm-board-meta">
@@ -351,8 +355,7 @@ function leaderboardHtml(groups, sourceById, lang, labels) {
 function scoreTableHtml(groups, { sourceById, lang, labels }) {
   const tests = groups.map(({ id, sourceId, category, products }) => {
     const source = sourceById.get(sourceId);
-    const rankedFamilies = products.filter(({ family }) => LAUNCHER_PRODUCTS.includes(family));
-    const top3Scores = rankedFamilies.slice(0, 3).map(({ record }) => record.score);
+    const top3Scores = products.slice(0, 3).map(({ record }) => record.score);
     return {
       id,
       sourceId,
@@ -367,7 +370,12 @@ function scoreTableHtml(groups, { sourceById, lang, labels }) {
     };
   });
 
-  const rows = LAUNCHER_PRODUCTS.map((family) => {
+  const arena = groups.find((group) => group.id === 'arena:text');
+  const families = (arena?.products?.length ? arena.products : groups[0]?.products || [])
+    .slice(0, 25)
+    .map(({ family }) => family);
+
+  const rows = families.map((family) => {
     const arenaText = tests.find((t) => t.id === 'arena:text')?.scores.get(family)?.score ?? -1;
     const wins = tests.filter((t) => {
       const r = t.scores.get(family);
@@ -421,8 +429,8 @@ function scoreTableHtml(groups, { sourceById, lang, labels }) {
 }
 
 function leaderCard(group, { source, lang, labels }) {
-  const { id, sourceId, category, launcherProducts, products } = group;
-  const list = launcherProducts.length >= 3 ? launcherProducts : products;
+  const { id, sourceId, category, products } = group;
+  const list = products;
   const label = CATEGORY_LABEL[sourceId]?.[category]?.[lang] || category;
   const [first, ...rest] = list;
   const leaderScore = first.record.score;
