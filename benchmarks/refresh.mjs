@@ -403,6 +403,22 @@ async function main() {
     throw new Error(`No benchmark source returned valid data. ${failures.join(' | ')}`);
   }
 
+  // Warn (without blocking publish) when a fresh source shrinks sharply vs the
+  // previous snapshot, e.g. an upstream roster trim. Legitimate slimming should
+  // still ship, but it must leave a trace in refreshWarnings and the workflow log.
+  if (previous?.records?.length) {
+    for (const sourceId of ['arena', 'livebench', 'swebench']) {
+      if (sourceStatus.get(sourceId) !== 'fresh') continue;
+      const before = previous.records.filter((r) => r.source === sourceId).length;
+      const after = records.filter((r) => r.source === sourceId).length;
+      if (before > 0 && before - after > 20 && after < before * 0.9) {
+        const warning = `${sourceId}: record count dropped ${before} -> ${after} (${Math.round((1 - after / before) * 100)}%) vs previous snapshot`;
+        failures.push(warning);
+        console.warn(warning);
+      }
+    }
+  }
+
   const now = new Date();
   const snapshot = {
     schemaVersion: SNAPSHOT_SCHEMA_VERSION,
